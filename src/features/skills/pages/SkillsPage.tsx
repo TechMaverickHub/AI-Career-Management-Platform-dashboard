@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { useState } from "react";
 import { EmptyState, QueryState } from "@/components/feedback/states";
 import { PageHeader, Panel } from "@/components/common/layout-parts";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/forms/SearchInput";
 import { Select, toOptions } from "@/components/ui/form";
 import type { Skill } from "@/features/skills/api";
+import { ResumeImportDialog } from "@/features/skills/components/ResumeImportDialog";
 import { SkillDialog, VerifyDialog } from "@/features/skills/components/SkillDialogs";
 import { useSkills } from "@/features/skills/hooks";
 import { useListParams } from "@/hooks/use-list-params";
@@ -30,6 +31,7 @@ export default function SkillsPage() {
   const offline = useIsOffline();
   const [editing, setEditing] = useState<Skill | null | undefined>(undefined);
   const [verifying, setVerifying] = useState<Skill | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const columns: Column<Skill>[] = [
     { key: "name", header: "Skill", cell: (s) => <span className="font-medium">{s.name}</span> },
@@ -69,10 +71,16 @@ export default function SkillsPage() {
         title="Skills"
         description="Verified skills are backed by evidence. Learning skills are still in progress."
         actions={
-          <Button onClick={() => setEditing(null)} disabled={offline}>
-            <Plus className="h-4 w-4" aria-hidden />
-            Add skill
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setImporting(true)} disabled={offline}>
+              <FileUp className="h-4 w-4" aria-hidden />
+              Import from resume
+            </Button>
+            <Button onClick={() => setEditing(null)} disabled={offline}>
+              <Plus className="h-4 w-4" aria-hidden />
+              Add skill
+            </Button>
+          </div>
         }
       />
       <Panel>
@@ -125,6 +133,7 @@ export default function SkillsPage() {
         onOpenChange={(o) => !o && setEditing(undefined)}
         skill={editing ?? null}
       />
+      <ResumeImportDialog open={importing} onOpenChange={setImporting} />
       <VerifyDialog skill={verifying} onOpenChange={(o) => !o && setVerifying(null)} />
     </>
   );

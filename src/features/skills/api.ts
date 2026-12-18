@@ -14,6 +14,18 @@ export type SkillInput = Schema<"SkillCreate">;
 export type SkillPatch = Schema<"SkillUpdate">;
 export type EvidenceInput = Schema<"EvidenceCreate">;
 
+/** Backend `POST /career-profile/resume/extract-skills` (not in the generated schema yet). */
+export interface ExtractedSkill {
+  name: string;
+  category: string | null;
+  proficiency: SkillProficiency | null;
+  evidence_excerpt: string | null;
+}
+export interface ResumeExtraction {
+  skills: ExtractedSkill[];
+  truncated: boolean;
+}
+
 export interface SkillListParams {
   page: number;
   page_size: number;
@@ -28,6 +40,8 @@ export const skillsApi = {
     apiList<Skill>("/skills", { ...params }, signal),
   create: (body: SkillInput) => apiSend<Skill>("post", "/skills", body),
   update: (id: string, body: SkillPatch) => apiSend<Skill>("patch", `/skills/${id}`, body),
+  extractFromResume: (body: { filename: string; markdown: string }) =>
+    apiSend<ResumeExtraction>("post", "/career-profile/resume/extract-skills", body),
   verify: (id: string, body: EvidenceInput) =>
     apiSend<VerifiedSkill>("post", `/skills/${id}/verify`, body),
 };

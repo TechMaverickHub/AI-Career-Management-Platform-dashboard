@@ -1,7 +1,6 @@
 # Task 009 — Import skills from an uploaded resume (frontend handoff)
 
-Status: 📝 plan written, not implemented. This file is self-contained: give it to the frontend
-Claude chat together with the repo. Read `.claude/CLAUDE.md` first; its rules apply.
+Status: ✅ implemented (see Implementation notes at the end). The spec below is kept as written. Read `.claude/CLAUDE.md` first; its rules apply.
 
 ## Goal
 The user uploads a resume (PDF or DOCX). The **browser converts it to Markdown**, sends the
@@ -187,3 +186,42 @@ resume text, error codes `AI_PROVIDER_ERROR` / 503 when unconfigured.
 OCR for scanned PDFs; extracting experience/education into the profile review flow; attach the
 `evidence_excerpt` as real evidence only through the existing `skills/{id}/verify` flow when
 the user chooses; `.md`/`.txt` input.
+
+## Implementation notes (handover)
+
+### Summary
+"Import from resume" on the Skills page opens a dialog: pick PDF/DOCX → converted to Markdown in
+the browser → backend extracts skills → review list ("Proposed from your resume — not saved
+yet", checkboxes, evidence excerpt) → confirm creates the selected skills via `POST /skills`
+as unverified → outcome summary (added / already existing / failed).
+
+### Architecture Notes
+Converters live in `src/features/skills/resume/` and are dynamically imported (pdf.js and
+mammoth are separate lazy chunks, ~440 kB and ~300 kB, not in the main bundle). The dialog body
+unmounts on close, so all step state resets. The pdf.js worker is a same-origin hashed asset
+(`?url`), so the production CSP (`script-src 'self'`) still holds.
+
+### Client State and Storage Changes
+No new query keys, stores or browser storage. Saving invalidates `skills` and `dashboard`.
+
+### API Usage
+`POST /career-profile/resume/extract-skills` (hand-written types in `skills/api.ts`; replace
+with `Schema<"…">` after `npm run api:types` once the backend is running) and `POST /skills`.
+
+### Backend Changes Needed
+None. A duplicate skill name is assumed to return `CONFLICT`; other codes are shown as failures.
+
+### Deviations
+- No request abort on close (api-client `apiSend` takes no signal); the dialog body unmounts
+  and the result is ignored.
+- Oversized Markdown is cut to 100 000 characters silently (backend analyses only 24 000).
+- `api:types` not run: the backend was not running.
+
+### Test Results
+`resume-import.test.tsx` (4: proposals-not-saved and selected-only save, existing/failed
+report, unreadable file makes no API call, 503 + retry) and `pdf.test.ts` (line grouping).
+Typecheck, lint, format and build pass; 57 tests pass. One run showed a transient timeout in
+the existing dashboard test under load; it passes on rerun.
+
+### Future Work
+Real PDF/DOCX fixtures in tests; abortable requests; confirm the backend's duplicate-skill code.
