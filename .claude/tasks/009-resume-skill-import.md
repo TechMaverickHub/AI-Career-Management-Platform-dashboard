@@ -29,11 +29,22 @@ Skills page → [Import from resume] → Dialog
  6. Result summary (added / already existed / failed), skills list refreshes
 ```
 
-## Backend contract (GAP — not in OpenAPI yet)
-CLAUDE.md forbids inventing endpoints, so this is a **proposed contract the backend must add**.
-Record it in `.claude/api-spec.md` and `.claude/tasks.md` "Backend gaps". Until it exists,
-develop against MSW; do **not** add it to `api.generated.ts` by hand — after the backend ships
-it, run `npm run api:types` and replace the hand-written types below with `Schema<"…">` aliases.
+## Backend contract (BUILT — backend task 023; read its deviations below)
+The backend shipped this endpoint (backend repo `.claude/tasks/023-resume-skill-extraction.md`).
+Run `npm run api:types` first (backend running) and use `Schema<"…">` aliases from the
+generated file instead of the hand-written types below; fall back to the hand-written ones
+only if the generated names are missing. Develop and test against MSW.
+
+**Deviations from the draft below — the backend is authoritative:**
+- Provider failures are **503 `PROVIDER_UNAVAILABLE`** or **503 `PROVIDER_QUOTA_EXCEEDED`**.
+  There is no 502 `AI_PROVIDER_ERROR`, no separate "not configured" 503 and **no 429**. Add
+  user-facing copy for both codes in `src/lib/errors.ts` (quota: "AI provider limit reached,
+  try again later").
+- `truncated: true` means only the **first 24 000 characters** were analysed (request still
+  accepts up to 100 000). Notice text should say that.
+- Backend masks emails, URLs and phones before sending to the provider; names are not masked.
+- Every returned skill name and `evidence_excerpt` is verified to occur in the resume text, and
+  each proposal can be posted to `POST /skills` as is.
 
 `POST /api/v1/career-profile/resume/extract-skills` (standard envelope, JWT required)
 
@@ -56,9 +67,8 @@ Response `data`:
 - `proficiency` ∈ the existing `SKILL_PROFICIENCIES` in `src/lib/constants.ts`, or `null`.
 - `category`, `evidence_excerpt` nullable. `evidence_excerpt` is short resume text shown as
   provenance; it is **not** saved as evidence and does not verify anything.
-- Errors: 422 validation, 429 rate limit (`retry_after`), 502 `AI_PROVIDER_ERROR`
-  (Groq failed/timed out), 503 if no Groq key is configured. Map via `src/lib/errors.ts`
-  (add copy for `AI_PROVIDER_ERROR`).
+- Errors: 422 validation; 503 `PROVIDER_UNAVAILABLE` / `PROVIDER_QUOTA_EXCEEDED` (see
+  deviations). Map via `src/lib/errors.ts`.
 - Backend must not log or persist the resume text beyond the request (privacy).
 
 Saving reuses the existing `POST /skills` (`SkillCreate`: `name`, `category`, `proficiency`).
@@ -150,7 +160,7 @@ Mock `resume/resume-to-markdown` in the dialog test (pdf.js/mammoth don't run we
 2. Happy path: file → proposals listed with "not saved yet" label → confirm → `POST /skills`
    called once per selected skill → success summary; list query invalidated.
 3. Deselecting a skill excludes it from the saves.
-4. Extraction error (502) shows error with Retry; Retry re-calls the endpoint.
+4. Extraction error (503 `PROVIDER_UNAVAILABLE`) shows error with Retry; Retry re-calls the endpoint.
 5. Partial save failure lists the failed skill names.
 6. Empty extraction shows the empty state.
 7. Unit test for `pdf.ts` line grouping with a fake text-items array (pure function: export
@@ -158,7 +168,7 @@ Mock `resume/resume-to-markdown` in the dialog test (pdf.js/mammoth don't run we
 Then run: `npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`.
 
 ## Checklist
-- [ ] Backend gap recorded in `api-spec.md` and `tasks.md`
+- [ ] `npm run api:types` run; endpoint documented in `api-spec.md`; gap removed from `tasks.md`
 - [ ] Converters (PDF, DOCX) lazy-loaded, size/type validation
 - [ ] API function, hooks, MSW handler
 - [ ] Import dialog + review list + confirm
@@ -168,8 +178,8 @@ Then run: `npm run typecheck && npm run lint && npm run format:check && npm test
       — "none (local component state only)", API Usage, Backend Changes Needed, Test Results,
       Future Work)
 
-## Backend changes needed (give to the backend chat)
-Add `POST /career-profile/resume/extract-skills` per the contract above: Groq call server-side
+## Backend changes needed
+None: shipped in backend task 023. Original ask, for reference: add `POST /career-profile/resume/extract-skills` per the contract above: Groq call server-side
 with a JSON-schema constrained prompt, input cap 100 000 chars, rate limit, no persistence of
 resume text, error codes `AI_PROVIDER_ERROR` / 503 when unconfigured.
 
