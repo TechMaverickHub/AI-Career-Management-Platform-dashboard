@@ -166,10 +166,10 @@ documented.
 ## Commands
 
 - Install: `npm install` (commit `package-lock.json`)
-- Dev server: `npm run dev` (http://127.0.0.1:5173; the backend CORS must allow it)
+- Dev server: `npm run dev` (http://localhost:5173; the backend CORS allows this origin by default, not 127.0.0.1)
 - Type-check: `npm run typecheck`
 - Build: `npm run build`
 - Unit/component tests: `npm test`
 - End-to-end tests: `npm run test:e2e`
 - Lint / format check: `npm run lint` and `npm run format:check`
-- Regenerate API types from the backend schema: `npm run api:types` (task 001)
+- Regenerate API types from the backend schema: `npm run api:types` (task 008; backend must be running)

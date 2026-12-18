@@ -1,18 +1,14 @@
 /** auth endpoints. */
 import { apiGet, apiSend } from "@/lib/api-client";
-import type { SessionUser } from "@/store/auth-store";
+import type { Schema } from "@/types/api";
 
-export interface LoginResponse {
-  access_token: string;
-  token_type: "bearer";
-  expires_in: number;
-}
+export type LoginResponse = Schema<"TokenResponse">;
+export type CurrentUser = Schema<"UserResponse">;
 
 export const authApi = {
-  login: (body: { username: string; password: string }) =>
-    apiSend<LoginResponse>("post", "/auth/login", body),
-  me: (signal?: AbortSignal) => apiGet<SessionUser>("/auth/me", undefined, signal),
+  login: (body: Schema<"LoginRequest">) => apiSend<LoginResponse>("post", "/auth/login", body),
+  me: (signal?: AbortSignal) => apiGet<CurrentUser>("/auth/me", undefined, signal),
   logout: () => apiSend<null>("post", "/auth/logout"),
-  changePassword: (body: { current_password: string; new_password: string }) =>
+  changePassword: (body: Schema<"ChangePasswordRequest">) =>
     apiSend<null>("post", "/auth/change-password", body),
 };

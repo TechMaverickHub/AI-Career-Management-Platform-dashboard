@@ -111,6 +111,7 @@ export const SYNC_STATUSES = ["pending", "synced", "conflict", "failed"] as cons
 export type SyncStatus = (typeof SYNC_STATUSES)[number];
 
 export const FEED_PROVIDERS = ["greenhouse", "lever"] as const;
+export type FeedProvider = (typeof FEED_PROVIDERS)[number];
 export const EMPLOYMENT_TYPES = [
   "full_time",
   "part_time",
@@ -118,4 +119,6 @@ export const EMPLOYMENT_TYPES = [
   "internship",
   "temporary",
 ] as const;
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export const LLM_PROVIDERS = ["groq", "ollama"] as const;
+export type LlmProvider = (typeof LLM_PROVIDERS)[number];

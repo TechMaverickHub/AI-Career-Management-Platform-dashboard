@@ -16,23 +16,30 @@ export function ContentCompare({ before, after }: { before: string | null; after
   );
 }
 
-/** Supporting evidence is free-form JSON from the backend; render its values as text. */
-export function EvidenceList({ evidence }: { evidence: unknown }) {
-  if (evidence === null || evidence === undefined)
-    return <p className="text-sm text-muted-foreground">No evidence recorded.</p>;
-  const entries: [string, unknown][] = Array.isArray(evidence)
-    ? evidence.map((v, i) => [String(i + 1), v])
-    : typeof evidence === "object"
-      ? Object.entries(evidence as Record<string, unknown>)
-      : [["", evidence]];
-  if (entries.length === 0)
+function asText(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (Array.isArray(value)) return value.map(asText).join(", ");
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+/**
+ * Supporting evidence: a list of free-form objects (contract: `Record<string, unknown>[]`).
+ * Each item is shown as its fields, as plain text.
+ */
+export function EvidenceList({ evidence }: { evidence: Record<string, unknown>[] }) {
+  if (evidence.length === 0)
     return <p className="text-sm text-muted-foreground">No evidence recorded.</p>;
   return (
-    <ul className="flex flex-col gap-1 text-sm">
-      {entries.map(([key, value]) => (
-        <li key={key} className="break-words">
-          {key && <span className="text-muted-foreground">{key.replace(/_/g, " ")}: </span>}
-          {typeof value === "object" ? JSON.stringify(value) : String(value)}
+    <ul className="flex flex-col gap-2 text-sm">
+      {evidence.map((item, i) => (
+        <li key={i} className="break-words rounded-md bg-surface-muted px-2 py-1.5">
+          {Object.entries(item).map(([key, value]) => (
+            <div key={key}>
+              <span className="text-muted-foreground">{key.replace(/_/g, " ")}: </span>
+              {asText(value)}
+            </div>
+          ))}
         </li>
       ))}
     </ul>

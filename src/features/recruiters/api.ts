@@ -4,52 +4,17 @@
  */
 import { apiList, apiSend } from "@/lib/api-client";
 import type { ConfirmationStatus, InteractionType } from "@/lib/constants";
-import type { CompanyRef } from "@/features/jobs/api";
+import type { Narrow, Schema } from "@/types/api";
 
-export interface Recruiter {
-  id: string;
-  name: string;
-  company: CompanyRef | null;
-  email: string | null;
-  phone: string | null;
-  notes: string | null;
-  last_contacted_at: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface RecruiterInput {
-  name: string;
-  company_name: string | null;
-  email: string | null;
-  phone: string | null;
-  notes: string | null;
-}
-
-export interface ExtractedAction {
-  type: "send_resume" | "schedule_call" | "share_details" | "apply" | "follow_up";
-  due_date: string | null;
-  evidence: string;
-}
-
-export interface Interaction {
-  id: string;
-  recruiter_id: string;
-  interaction_type: InteractionType;
-  message: string | null;
-  interaction_date: string;
-  next_follow_up: string | null;
-  created_at: string;
-  extracted_actions: ExtractedAction[];
-  confirmation_status: ConfirmationStatus;
-}
-
-export interface InteractionInput {
-  interaction_type: InteractionType;
-  message: string | null;
-  interaction_date: string | null;
-  next_follow_up: string | null;
-}
+export type Recruiter = Schema<"RecruiterResponse">;
+export type RecruiterInput = Schema<"RecruiterCreate">;
+export type RecruiterPatch = Schema<"RecruiterUpdate">;
+export type ExtractedAction = Schema<"ExtractedAction">;
+export type Interaction = Narrow<
+  Schema<"InteractionResponse">,
+  { interaction_type: InteractionType; confirmation_status: ConfirmationStatus }
+>;
+export type InteractionInput = Schema<"InteractionCreate">;
 
 export interface RecruiterListParams {
   page: number;
@@ -63,7 +28,7 @@ export const recruitersApi = {
   list: (params: RecruiterListParams, signal?: AbortSignal) =>
     apiList<Recruiter>("/recruiters", { ...params }, signal),
   create: (body: RecruiterInput) => apiSend<Recruiter>("post", "/recruiters", body),
-  update: (id: string, body: Partial<RecruiterInput>) =>
+  update: (id: string, body: RecruiterPatch) =>
     apiSend<Recruiter>("patch", `/recruiters/${id}`, body),
   interactions: (id: string, params: { page: number; page_size: number }, signal?: AbortSignal) =>
     apiList<Interaction>(`/recruiters/${id}/interactions`, params, signal),

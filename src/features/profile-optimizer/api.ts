@@ -5,65 +5,24 @@
  */
 import { apiGet, apiList, apiSend } from "@/lib/api-client";
 import type { RecommendationSection, RecommendationStatus, UpdateStatus } from "@/lib/constants";
+import type { Narrow, Schema } from "@/types/api";
 
-export interface Recommendation {
-  id: string;
-  section: RecommendationSection;
-  original_content: string | null;
-  suggested_content: string | null;
-  reason: string | null;
-  supporting_evidence: unknown;
-  confidence: number | null;
-  status: RecommendationStatus;
-  prompt_version: string | null;
-  entity_type: string | null;
-  entity_id: string | null;
-  proposed_changes: Record<string, unknown> | null;
-  created_at: string;
-  updated_at: string;
-  expires_at: string | null;
-}
+type RecommendationFields = { section: RecommendationSection; status: RecommendationStatus };
 
-export interface Decision {
-  decision: "approved" | "rejected" | "edited";
-  edited_content: string | null;
-  decided_at: string;
-  decided_by: string;
-}
-
-export interface RecommendationDetail extends Recommendation {
-  decisions: Decision[];
-  update: { id: string; status: UpdateStatus; queued_at: string | null; created_at: string } | null;
-}
-
-export interface Verification {
-  id: string;
-  screenshot_sha256: string;
-  screenshot_ref: string | null;
-  content_matched: boolean;
-  captured_at: string;
-  created_at: string;
-}
-
-export interface ProfileUpdate {
-  id: string;
-  recommendation_id: string;
-  section: "key_skills" | "headline";
-  approved_content: string;
-  status: UpdateStatus;
-  queued_at: string | null;
-  created_at: string;
-  processed_at: string | null;
-  failure_reason: string | null;
-  verifications: Verification[];
-}
-
-export interface EvaluateResult {
-  created: Recommendation[];
-  superseded: number | unknown[];
-  unchanged: number | unknown[];
-  missing_profile_fields: string[];
-}
+export type Recommendation = Narrow<Schema<"RecommendationResponse">, RecommendationFields>;
+export type Decision = Schema<"DecisionResponse">;
+export type RecommendationDetail = Narrow<
+  Schema<"RecommendationDetail">,
+  RecommendationFields & {
+    update: Narrow<Schema<"UpdateQueueSummary">, { status: UpdateStatus }> | null;
+  }
+>;
+export type Verification = Schema<"VerificationResponse">;
+export type ProfileUpdate = Narrow<
+  Schema<"UpdateResponse">,
+  { section: "key_skills" | "headline"; status: UpdateStatus }
+>;
+export type EvaluateResult = Narrow<Schema<"EvaluationResponse">, { created: Recommendation[] }>;
 
 export interface RecommendationParams {
   page: number;
@@ -87,7 +46,7 @@ export const optimizerApi = {
   edit: (id: string, suggested_content: string) =>
     apiSend<RecommendationDetail>("post", `${base}/recommendations/${id}/edit`, {
       suggested_content,
-    }),
+    } satisfies Schema<"EditInput">),
   alternative: (id: string) =>
     apiSend<RecommendationDetail>("post", `${base}/recommendations/${id}/alternative`),
   updates: (params: { page: number; page_size: number; status?: string }, signal?: AbortSignal) =>

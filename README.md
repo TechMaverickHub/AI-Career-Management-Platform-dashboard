@@ -26,17 +26,18 @@ Copy-Item .env.example .env
 | `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | Backend API base URL                                              |
 | `VITE_ENABLE_MOCKS` | `false`                        | Development only: serve fake data from MSW instead of the backend |
 
-The backend's `CORS_ALLOWED_ORIGINS` must include `http://127.0.0.1:5173` (dev) and
-`http://127.0.0.1:4173` (preview). To use mocks, run `npx msw init public` once, then set
+The backend's `CORS_ALLOWED_ORIGINS` must include `http://localhost:5173` (dev, allowed by
+default) and `http://localhost:4173` (preview, add it). Use `localhost`, not `127.0.0.1`: they
+are different origins. To use mocks, run `npx msw init public` once, then set
 `VITE_ENABLE_MOCKS=true`; mocks never load in a production build.
 
 ## Scripts
 
 | Command                           | What it does                                                                                                   |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                     | Dev server on http://127.0.0.1:5173                                                                            |
+| `npm run dev`                     | Dev server on http://localhost:5173                                                                            |
 | `npm run build`                   | Type-check and production build (adds a Content-Security-Policy)                                               |
-| `npm run preview`                 | Serve the build on http://127.0.0.1:4173                                                                       |
+| `npm run preview`                 | Serve the build on http://localhost:4173                                                                       |
 | `npm run typecheck`               | TypeScript check                                                                                               |
 | `npm run lint`                    | ESLint (TypeScript, React hooks, accessibility)                                                                |
 | `npm run format` / `format:check` | Prettier                                                                                                       |

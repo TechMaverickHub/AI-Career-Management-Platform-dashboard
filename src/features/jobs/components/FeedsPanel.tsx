@@ -10,16 +10,17 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select, toOptions } from "@/components/ui/form";
 import type { JobFeed } from "@/features/jobs/api";
 import { useCollectionRun, useFeedMutations, useFeeds } from "@/features/jobs/hooks";
-import { FEED_PROVIDERS } from "@/lib/constants";
+import { FEED_PROVIDERS, type FeedProvider } from "@/lib/constants";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, humanize } from "@/lib/formatters";
+import { readNumber, readString } from "@/lib/utils";
 import { useIsOffline } from "@/store/network-store";
 
 const BOARD = /^[A-Za-z0-9_-]{1,100}$/;
 
 function AddFeedForm() {
   const { create } = useFeedMutations();
-  const [provider, setProvider] = useState<string>("greenhouse");
+  const [provider, setProvider] = useState<FeedProvider>("greenhouse");
   const [board, setBoard] = useState("");
   const [company, setCompany] = useState("");
   const boardError = board && !BOARD.test(board) ? "Letters, digits, - and _ only" : undefined;
@@ -44,7 +45,7 @@ function AddFeedForm() {
             {...p}
             options={toOptions(FEED_PROVIDERS)}
             value={provider}
-            onChange={(e) => setProvider(e.target.value)}
+            onChange={(e) => setProvider(e.target.value as FeedProvider)}
           />
         )}
       </Field>
@@ -73,8 +74,11 @@ function RunStatus({ runId }: { runId: string }) {
   const run = useCollectionRun(runId);
   if (!run.data) return null;
   const r = run.data;
-  const totals = r.feed_results.reduce(
-    (t, f) => ({ created: t.created + f.created, seen: t.seen + f.seen }),
+  const totals = r.feed_results.reduce<{ created: number; seen: number }>(
+    (t, f) => ({
+      created: t.created + readNumber(f, "created"),
+      seen: t.seen + readNumber(f, "seen"),
+    }),
     { created: 0, seen: 0 },
   );
   return (
@@ -83,10 +87,10 @@ function RunStatus({ runId }: { runId: string }) {
       {r.status !== "running" &&
         ` · ${totals.created} new, ${totals.seen} seen, ${r.expired} expired, ${r.archived} archived`}
       {r.feed_results
-        .filter((f) => f.status === "failed")
-        .map((f) => (
-          <Badge key={f.feed_id} tone="danger" className="ml-2">
-            {f.board}: {f.error}
+        .filter((f) => readString(f, "status") === "failed")
+        .map((f, i) => (
+          <Badge key={readString(f, "feed_id") ?? i} tone="danger" className="ml-2">
+            {readString(f, "board") ?? "Feed"}: {readString(f, "error") ?? "failed"}
           </Badge>
         ))}
     </p>

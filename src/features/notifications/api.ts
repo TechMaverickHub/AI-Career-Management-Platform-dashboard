@@ -1,19 +1,12 @@
 /** notifications endpoints. The system creates notifications; the UI only reads and marks them. */
 import { apiList, apiSend } from "@/lib/api-client";
 import type { NotificationType, Priority } from "@/lib/constants";
+import type { Narrow, Schema } from "@/types/api";
 
-export interface AppNotification {
-  id: string;
-  notification_type: NotificationType;
-  title: string;
-  message: string;
-  priority: Priority;
-  channel: "in_app" | "telegram";
-  entity_type: string | null;
-  entity_id: string | null;
-  read_at: string | null;
-  created_at: string;
-}
+export type AppNotification = Narrow<
+  Schema<"NotificationResponse">,
+  { notification_type: NotificationType; priority: Priority; channel: "in_app" | "telegram" }
+>;
 
 export interface NotificationParams {
   page: number;
@@ -27,7 +20,7 @@ export const notificationsApi = {
   list: (params: NotificationParams, signal?: AbortSignal) =>
     apiList<AppNotification>("/notifications", { ...params }, signal),
   markRead: (id: string) => apiSend<AppNotification>("patch", `/notifications/${id}/read`),
-  markAllRead: () => apiSend<{ updated: number }>("post", "/notifications/read-all"),
+  markAllRead: () => apiSend<Schema<"ReadAllResponse">>("post", "/notifications/read-all"),
 };
 
 export const NOTIFICATION_LABELS: Record<NotificationType, string> = {

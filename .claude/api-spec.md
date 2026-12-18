@@ -160,3 +160,24 @@ yet", and raise with the backend.
 5. Optional edit endpoint for interview preparation and a recruiter follow-up completion
    action.
 6. Export endpoints and backup trigger, if the data-management screen is wanted.
+7. Found in task 008 (checked against the live schema, version 0.1.0):
+   - CORS allows only `http://localhost:5173`. Add `http://localhost:4173` (preview) to
+     `CORS_ALLOWED_ORIGINS`; `http://127.0.0.1:*` origins are rejected (the dashboard now uses
+     `localhost`).
+   - Only `X-Request-ID` is in `Access-Control-Expose-Headers`; add `Retry-After` so the login
+     screen can show how long a 429 lasts (it falls back to "try again later").
+   - `POST /jobs/import` documents no response model and only status 200; document
+     `Envelope[JobDetail]`, the 201/200 split and `meta.duplicate`.
+   - Several fields are typed `string` instead of their enum (application/job/update/
+     recommendation/memory/run/sync statuses, sections, kinds, priorities, notification types,
+     `llm.primary_provider`); `llm.models` is an open map. Typed enums in the schema would let
+     the dashboard drop its narrowing.
+
+## Contract source (task 008)
+
+`src/types/api.generated.ts` is generated from `/openapi.json` with `npm run api:types` and
+committed. Feature `api.ts` files alias its schemas (`Schema<"X">` in `src/types/api.ts`); the
+fields the backend types as plain `string` are narrowed with `Narrow<>` to the enums in
+`src/lib/constants.ts`. Regenerate after every backend change; a contract change then fails
+`npm run typecheck`. All 78 paths, their query parameters (including every `sort` value) and
+request bodies were checked against what the dashboard sends.

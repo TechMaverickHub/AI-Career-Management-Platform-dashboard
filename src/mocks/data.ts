@@ -2,6 +2,38 @@
  * Obviously fake fixtures for tests and optional mock development (VITE_ENABLE_MOCKS=true).
  * Never imported by production code paths.
  */
+import type { ProfileUpdate, Recommendation } from "@/features/profile-optimizer/api";
+import type { Schema } from "@/types/api";
+
+/** Every fixture is checked against the backend contract (task 008). */
+interface Fixtures {
+  user: Schema<"UserResponse">;
+  overview: Schema<"DashboardOverview">;
+  health: Schema<"DashboardHealth">;
+  activity: Schema<"AuditEventResponse">[];
+  profile: Schema<"CareerProfileResponse">;
+  snapshots: Schema<"ProfileSnapshotResponse">[];
+  skills: Schema<"SkillResponse">[];
+  recommendation: Recommendation;
+  update: ProfileUpdate;
+  job: Schema<"JobSummary">;
+  match: Schema<"MatchScoreResponse">;
+  application: Schema<"ApplicationResponse">;
+  interview: Schema<"InterviewResponse">;
+  recruiter: Schema<"RecruiterResponse">;
+  interaction: Schema<"InteractionResponse">;
+  roadmap: Schema<"RoadmapResponse">;
+  activityItem: Schema<"LearningActivityResponse">;
+  conversation: Schema<"ConversationSummary">;
+  messages: Schema<"MessageResponse">[];
+  run: Schema<"RunResponse">;
+  memory: Schema<"MemoryResponse">;
+  notification: Schema<"NotificationResponse">;
+  settings: Schema<"SettingsResponse">;
+  telegram: Schema<"TelegramStatusResponse">;
+  sync: Schema<"SyncStatusResponse">;
+}
+
 const now = "2026-12-17T09:00:00Z";
 const company = {
   id: "c-1",
@@ -10,7 +42,7 @@ const company = {
   industry: "Software",
 };
 
-export const fixtures = {
+export const fixtures: Fixtures = {
   user: { id: "u-1", username: "demo" },
   overview: {
     profile: {
@@ -134,7 +166,7 @@ export const fixtures = {
     original_content: "Developer",
     suggested_content: "Backend Engineer | 4.5 years | Python",
     reason: "Names your target role and a verified skill.",
-    supporting_evidence: { verified_skills: ["Python"] },
+    supporting_evidence: [{ kind: "verified_skill", skill: "Python" }],
     confidence: 75,
     status: "pending",
     prompt_version: "rules-1.0",
@@ -316,7 +348,7 @@ export const fixtures = {
         sanitized_output_reference: "conversation_messages:msg-2",
         sources: ["skills"],
         validation_result: null,
-        metadata: null,
+        metadata: {},
         timestamp: now,
       },
     ],
@@ -354,7 +386,7 @@ export const fixtures = {
     environment: {
       log_level: "INFO",
       jwt_expires_minutes: 60,
-      cors_allowed_origins: ["http://127.0.0.1:5173"],
+      cors_allowed_origins: ["http://localhost:5173"],
       llm_timeout_seconds: 30,
       groq_api_key_set: true,
     },

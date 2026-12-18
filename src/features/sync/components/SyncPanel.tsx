@@ -11,6 +11,7 @@ import type { SyncEvent } from "@/features/sync/api";
 import { useSyncActions, useSyncQueue, useSyncStatus } from "@/features/sync/hooks";
 import { SYNC_STATUSES } from "@/lib/constants";
 import { formatDateTime, humanize } from "@/lib/formatters";
+import { readString } from "@/lib/utils";
 import { useIsOffline } from "@/store/network-store";
 
 type Resolution = "keep_local" | "keep_remote";
@@ -23,17 +24,19 @@ function QueueItem({ event }: { event: SyncEvent }) {
   const { resolve } = useSyncActions();
   const offline = useIsOffline();
   const [choice, setChoice] = useState<Resolution | null>(null);
+  const path = readString(event.conflict_data, "path");
+  const error = readString(event.conflict_data, "error");
   return (
     <li className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{event.operation}</Badge>
           <StatusBadge domain="sync" value={event.sync_status} />
-          <span className="font-medium">{event.conflict_data?.path ?? event.entity_id}</span>
+          <span className="font-medium">{path ?? event.entity_id}</span>
         </div>
         <p className="text-xs text-muted-foreground">
           {formatDateTime(event.created_at)}
-          {event.conflict_data?.error && ` · ${humanize(event.conflict_data.error)}`}
+          {error && ` · ${humanize(error)}`}
         </p>
       </div>
       {event.sync_status === "conflict" && (

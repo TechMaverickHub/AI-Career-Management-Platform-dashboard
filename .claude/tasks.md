@@ -13,14 +13,14 @@ come up.
 | 004 | [Jobs: search, filters, details, score breakdown, import, explain; applications table and board](tasks/004-jobs-and-applications.md) | jobs, applications | P4 | ✅ |
 | 005 | [Recruiters and interactions (with extracted actions), learning roadmap and activities, interviews and preparation](tasks/005-recruiters-learning-interviews.md) | recruiters, learning, interviews | P5 | ✅ |
 | 006 | [AI assistant: chat, run progress, sources, memory and approval pauses](tasks/006-assistant.md) | assistant | P6 | ✅ |
-| 008 | Reconcile API types and shapes with the backend API/response document; generate types if the OpenAPI schema is reachable | all | — | Planned |
+| 008 | [Reconcile API types with the backend OpenAPI schema; generated types; CORS origin fix](tasks/008-api-contract-reconciliation.md) | all | — | ✅ 52 tests pass; typecheck against live schema |
 | 007 | [Hardening: offline behaviour, notification centre, settings (providers, sync), accessibility, responsive audit, end-to-end suite](tasks/007-hardening-notifications-settings.md) | notifications, settings, all | P7 | ✅ except manual audit and e2e run |
 
 Status legend: 📝 plan written, 🔨 in progress, ✅ done (with test count and a one-line result).
 
-Tasks 001–007 were built in one autonomous run. Next: reconcile the hand-written API types
-with the backend API/response document when it arrives (task 008), then run the e2e smoke and a
-manual responsive/accessibility pass against the real backend.
+Tasks 001–007 were built in one autonomous run; 008 aligned them with the live backend
+schema. Next: a signed-in pass against the real backend, the e2e smoke, and a manual
+responsive/accessibility pass.
 
 ## Backend gaps to raise
 

@@ -1,41 +1,19 @@
 /** interviews endpoints, including AI preparation (stored; newest is current). */
 import { apiGet, apiList, apiSend } from "@/lib/api-client";
 import type { ApplicationStatus, InterviewType } from "@/lib/constants";
-import type { CompanyRef } from "@/features/jobs/api";
+import type { Narrow, Schema } from "@/types/api";
 
-export interface Interview {
-  id: string;
-  application: { id: string; role: string; status: ApplicationStatus; company: CompanyRef };
-  round: number;
-  interview_type: InterviewType;
-  scheduled_at: string | null;
-  feedback: string | null;
-  strengths: string[];
-  weaknesses: string[];
-  next_actions: string[];
-  created_at: string;
-  updated_at: string;
-}
-
-export interface InterviewInput {
-  round: number;
-  interview_type: InterviewType;
-  scheduled_at: string | null;
-  feedback: string | null;
-  strengths: string[];
-  weaknesses: string[];
-  next_actions: string[];
-}
-
-export interface Preparation {
-  id: string;
-  interview_id: string;
-  focus_areas: { topic: string; reason: string; skill: string | null }[];
-  questions: { question: string; kind: string; tips: string | null }[];
-  questions_to_ask: string[];
-  agent_run_id: string | null;
-  created_at: string;
-}
+export type Interview = Narrow<
+  Schema<"InterviewResponse">,
+  {
+    interview_type: InterviewType;
+    application: Narrow<Schema<"ApplicationReference">, { status: ApplicationStatus }>;
+  }
+>;
+/** The form always sends every field. */
+export type InterviewInput = Required<Omit<Schema<"InterviewCreate">, "application_id">>;
+export type InterviewPatch = Schema<"InterviewUpdate">;
+export type Preparation = Schema<"PreparationResponse">;
 
 export interface InterviewListParams {
   page: number;
@@ -51,9 +29,8 @@ export const interviewsApi = {
     apiList<Interview>("/interviews", { ...params }, signal),
   detail: (id: string, signal?: AbortSignal) =>
     apiGet<Interview>(`/interviews/${id}`, undefined, signal),
-  create: (body: InterviewInput & { application_id: string }) =>
-    apiSend<Interview>("post", "/interviews", body),
-  update: (id: string, body: Partial<InterviewInput>) =>
+  create: (body: Schema<"InterviewCreate">) => apiSend<Interview>("post", "/interviews", body),
+  update: (id: string, body: InterviewPatch) =>
     apiSend<Interview>("patch", `/interviews/${id}`, body),
   prepare: (id: string) => apiSend<Preparation>("post", `/interviews/${id}/prepare`),
   preparation: (id: string, signal?: AbortSignal) =>

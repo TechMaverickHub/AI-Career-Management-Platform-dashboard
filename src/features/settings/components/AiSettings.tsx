@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, toOptions } from "@/components/ui/form";
 import type { AppSettings, ProviderStatus } from "@/features/settings/api";
 import { useProviderStatus, useSettings, useUpdateSettings } from "@/features/settings/hooks";
-import { LLM_PROVIDERS } from "@/lib/constants";
+import { LLM_PROVIDERS, type LlmProvider } from "@/lib/constants";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, humanize } from "@/lib/formatters";
 import { useIsOffline } from "@/store/network-store";
@@ -24,10 +24,13 @@ const STATUS_TONE: Record<ProviderStatus["status"], Tone> = {
 function LlmForm({ settings }: { settings: AppSettings }) {
   const update = useUpdateSettings();
   const offline = useIsOffline();
-  const [primary, setPrimary] = useState(settings.llm.primary_provider);
+  // The contract types the provider and model map loosely; fall back to safe defaults.
+  const [primary, setPrimary] = useState<LlmProvider>(
+    settings.llm.primary_provider === "ollama" ? "ollama" : "groq",
+  );
   const [fallback, setFallback] = useState(settings.llm.fallback_enabled);
-  const [groq, setGroq] = useState(settings.llm.models.groq);
-  const [ollama, setOllama] = useState(settings.llm.models.ollama);
+  const [groq, setGroq] = useState(settings.llm.models.groq ?? "");
+  const [ollama, setOllama] = useState(settings.llm.models.ollama ?? "");
   const valid =
     groq.trim().length > 0 &&
     groq.length <= 100 &&
@@ -53,7 +56,7 @@ function LlmForm({ settings }: { settings: AppSettings }) {
               ollama: "Ollama (local)",
             })}
             value={primary}
-            onChange={(e) => setPrimary(e.target.value as "groq" | "ollama")}
+            onChange={(e) => setPrimary(e.target.value as LlmProvider)}
           />
         )}
       </Field>

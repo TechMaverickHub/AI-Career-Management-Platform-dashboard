@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea, toOptions } from "@/components/ui/form";
 import { useImportJob } from "@/features/jobs/hooks";
-import { EMPLOYMENT_TYPES } from "@/lib/constants";
+import { EMPLOYMENT_TYPES, type EmploymentType } from "@/lib/constants";
 import { applyServerErrors, emptyToNull, numberOrNull } from "@/lib/form-errors";
 
 const optionalNumber = (max: number) =>
@@ -31,7 +31,7 @@ const ImportSchema = z
     job_url: httpUrl,
     company_website: httpUrl,
     company_industry: z.string().max(100),
-    employment_type: z.string(),
+    employment_type: z.union([z.enum(EMPLOYMENT_TYPES), z.literal("")]),
     experience_min: optionalNumber(60),
     experience_max: optionalNumber(60),
     salary_min: optionalNumber(1_000_000_000),
@@ -92,7 +92,7 @@ export function ImportJobDialog({
       job_url: emptyToNull(v.job_url),
       company_website: emptyToNull(v.company_website),
       company_industry: emptyToNull(v.company_industry),
-      employment_type: emptyToNull(v.employment_type),
+      employment_type: emptyToNull(v.employment_type) as EmploymentType | null,
       experience_min: numberOrNull(v.experience_min),
       experience_max: numberOrNull(v.experience_max),
       salary_min: numberOrNull(v.salary_min),

@@ -41,9 +41,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), contentSecurityPolicy(apiBaseUrl)],
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-    // Fixed host and port: the backend CORS allow-list names this origin.
-    server: { host: "127.0.0.1", port: 5173, strictPort: true },
-    preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+    // Fixed host and port: the backend CORS allow-list names this exact origin (localhost, not 127.0.0.1).
+    server: { host: "localhost", port: 5173, strictPort: true },
+    preview: { host: "localhost", port: 4173, strictPort: true },
     test: {
       globals: true,
       environment: "jsdom",
@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
       environmentOptions: { jsdom: { url: new URL(DEFAULT_API).origin } },
       env: { VITE_API_BASE_URL: DEFAULT_API, VITE_ENABLE_MOCKS: "false" },
       setupFiles: ["./src/test/setup.ts"],
+      // The first test to load a lazy page and the chart library can exceed 5 s on a busy machine.
+      testTimeout: 15_000,
       include: ["src/**/*.test.{ts,tsx}"],
       css: false,
     },

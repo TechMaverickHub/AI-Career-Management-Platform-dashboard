@@ -21,7 +21,7 @@ function wrap(ui: ReactNode) {
   );
 }
 
-const rec = fixtures.recommendation as Recommendation;
+const rec: Recommendation = fixtures.recommendation;
 
 describe("RecommendationCard", () => {
   it("approves only after a confirmation that names the effect", async () => {

@@ -1,130 +1,27 @@
 /** jobs endpoints. Scores are deterministic and computed by the backend; never here. */
 import { apiGet, apiList, apiSend, apiSendFull } from "@/lib/api-client";
 import type { JobStatus } from "@/lib/constants";
-import type { MatchBand } from "@/components/common/layout-parts";
+import type { Narrow, Schema } from "@/types/api";
 
-export interface CompanyRef {
-  id: string;
-  name: string;
-  website: string | null;
-  industry: string | null;
-}
+type JobFields = { status: JobStatus; salary_type: "annual" | "monthly" | null };
 
-export interface JobSummary {
-  id: string;
-  title: string;
-  company: CompanyRef;
-  location: string | null;
-  experience_min: number | null;
-  experience_max: number | null;
-  salary_min: number | null;
-  salary_max: number | null;
-  salary_type: "annual" | "monthly" | null;
-  employment_type: string | null;
-  job_url: string | null;
-  status: JobStatus;
-  published_at: string | null;
-  collected_at: string;
-  expires_at: string | null;
-  match_score: number | null;
-}
-
-export interface MatchScore {
-  id: string;
-  job_id: string;
-  overall_score: number;
-  band: MatchBand;
-  is_stretch: boolean;
-  technical_fit: number;
-  experience_fit: number;
-  role_relevance: number;
-  location_fit: number;
-  salary_fit: number;
-  company_quality: number;
-  matched_skills: string[];
-  missing_skills: string[];
-  uncertainty: { factor: string; reason: string }[];
-  explanation: string | null;
-  scoring_model_version: string;
-  evaluated_at: string;
-}
-
-export interface JobSource {
-  source_name: string;
-  source_url: string | null;
-  first_seen_at: string;
-  last_seen_at: string;
-}
-
-export interface JobDetail extends JobSummary {
-  description: string;
-  sources: JobSource[];
-  latest_match: MatchScore | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface JobImport {
-  title: string;
-  company_name: string;
-  description: string;
-  company_website?: string | null;
-  company_industry?: string | null;
-  location?: string | null;
-  experience_min?: number | null;
-  experience_max?: number | null;
-  salary_min?: number | null;
-  salary_max?: number | null;
-  salary_type?: "annual" | "monthly" | null;
-  employment_type?: string | null;
-  job_url?: string | null;
-}
-
-export interface JobFeed {
-  id: string;
-  provider: "greenhouse" | "lever";
-  board: string;
-  company_name: string;
-  enabled: boolean;
-  last_collected_at: string | null;
-  last_status: "never" | "ok" | "failed";
-  last_error: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CollectionRun {
-  id: string;
-  status: "running" | "completed" | "partial" | "failed";
-  started_at: string;
-  completed_at: string | null;
-  feed_results: {
-    feed_id: string;
-    provider: string;
-    board: string;
-    status: string;
-    error: string | null;
-    fetched: number;
-    created: number;
-    seen: number;
-  }[];
-  expired: number;
-  archived: number;
-}
-
-export interface NamedCount {
-  name: string;
-  jobs: number;
-}
-
-export interface MarketInsights {
-  open_jobs: number;
-  new_last_7_days: number;
-  top_skills: NamedCount[];
-  top_locations: NamedCount[];
-  top_companies: NamedCount[];
-  by_source: NamedCount[];
-}
+export type CompanyRef = Schema<"CompanySummary">;
+export type JobSummary = Narrow<Schema<"JobSummary">, JobFields>;
+export type MatchScore = Schema<"MatchScoreResponse">;
+export type JobSource = Schema<"JobSourceResponse">;
+export type JobDetail = Narrow<Schema<"JobDetail">, JobFields>;
+export type JobImport = Schema<"JobImportInput">;
+export type JobFeed = Narrow<
+  Schema<"JobFeedResponse">,
+  { provider: "greenhouse" | "lever"; last_status: "never" | "ok" | "failed" }
+>;
+/** `feed_results` is an open object list in the contract; read its fields defensively. */
+export type CollectionRun = Narrow<
+  Schema<"CollectionRunResponse">,
+  { status: "running" | "completed" | "partial" | "failed" }
+>;
+export type NamedCount = Schema<"CountResponse">;
+export type MarketInsights = Schema<"MarketInsightsResponse">;
 
 export interface JobListParams {
   page: number;
@@ -143,18 +40,19 @@ export const jobsApi = {
   recommendations: (params: { page: number; page_size: number }, signal?: AbortSignal) =>
     apiList<JobSummary>("/jobs/recommendations", params, signal),
   detail: (id: string, signal?: AbortSignal) => apiGet<JobDetail>(`/jobs/${id}`, undefined, signal),
-  /** 201 new job, 200 with `meta.duplicate: true` when it was imported before. */
+  /**
+   * Returns the job; `meta.duplicate` is true when it was imported before. The OpenAPI schema
+   * documents no response model for this route (backend gap, task 008).
+   */
   import: (body: JobImport) => apiSendFull<JobDetail>("post", "/jobs/import", body),
   evaluate: (id: string) => apiSend<MatchScore>("post", `/jobs/${id}/evaluate`),
-  explain: (id: string) =>
-    apiSend<{ run_id: string; score: MatchScore }>("post", `/jobs/${id}/explain`),
+  explain: (id: string) => apiSend<Schema<"ExplanationResponse">>("post", `/jobs/${id}/explain`),
   feeds: (signal?: AbortSignal) => apiGet<JobFeed[]>("/jobs/feeds", undefined, signal),
-  createFeed: (body: { provider: string; board: string; company_name: string }) =>
-    apiSend<JobFeed>("post", "/jobs/feeds", body),
-  updateFeed: (id: string, body: { company_name?: string; enabled?: boolean }) =>
+  createFeed: (body: Schema<"JobFeedCreate">) => apiSend<JobFeed>("post", "/jobs/feeds", body),
+  updateFeed: (id: string, body: Schema<"JobFeedUpdate">) =>
     apiSend<JobFeed>("patch", `/jobs/feeds/${id}`, body),
   deleteFeed: (id: string) => apiSend<null>("delete", `/jobs/feeds/${id}`),
-  refresh: () => apiSend<{ run_id: string }>("post", "/jobs/refresh"),
+  refresh: () => apiSend<Schema<"RefreshResponse">>("post", "/jobs/refresh"),
   run: (id: string, signal?: AbortSignal) =>
     apiGet<CollectionRun>(`/jobs/collection-runs/${id}`, undefined, signal),
   insights: (signal?: AbortSignal) =>
