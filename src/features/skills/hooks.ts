@@ -2,10 +2,12 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   skillsApi,
   type EvidenceInput,
+  type ExtractedSkill,
   type SkillInput,
   type SkillListParams,
 } from "@/features/skills/api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
+import { errorMessage as errorText, isApiError } from "@/lib/errors";
 import { queryKeys } from "@/lib/query-keys";
 
 const AFFECTED = [queryKeys.skills.all, queryKeys.dashboard.all];
@@ -43,6 +45,45 @@ export function useVerifySkill() {
     mutationFn: ({ id, body }: { id: string; body: EvidenceInput }) => skillsApi.verify(id, body),
     invalidate: AFFECTED,
     success: "Evidence recorded — skill verified",
+    silentErrors: true,
+  });
+}
+
+/** A one-shot preview: nothing is saved, so no query is invalidated. */
+export function useExtractResumeSkills() {
+  return useApiMutation({
+    mutationFn: (body: { filename: string; markdown: string }) => skillsApi.extractFromResume(body),
+    silentErrors: true,
+  });
+}
+
+export interface AddOutcome {
+  added: number;
+  existing: string[];
+  failed: { name: string; message: string }[];
+}
+
+/** Saves approved proposals one by one as ordinary skills; the backend keeps them unverified. */
+export function useAddExtractedSkills() {
+  return useApiMutation({
+    mutationFn: async (skills: ExtractedSkill[]): Promise<AddOutcome> => {
+      const outcome: AddOutcome = { added: 0, existing: [], failed: [] };
+      for (const s of skills) {
+        try {
+          await skillsApi.create({
+            name: s.name,
+            category: s.category,
+            proficiency: s.proficiency,
+          });
+          outcome.added += 1;
+        } catch (error) {
+          if (isApiError(error) && error.code === "CONFLICT") outcome.existing.push(s.name);
+          else outcome.failed.push({ name: s.name, message: errorText(error) });
+        }
+      }
+      return outcome;
+    },
+    invalidate: AFFECTED,
     silentErrors: true,
   });
 }

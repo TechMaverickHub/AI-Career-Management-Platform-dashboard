@@ -44,6 +44,20 @@ export const handlers = [
   http.post(api("/skills"), async ({ request }) =>
     ok({ ...f.skills[1], ...((await request.json()) as object), id: "sk-new" }, {}, 201),
   ),
+  http.post(api("/career-profile/resume/extract-skills"), () =>
+    ok({
+      skills: [
+        {
+          name: "Python",
+          category: "Backend",
+          proficiency: "advanced",
+          evidence_excerpt: "Built ETL pipelines in Python",
+        },
+        { name: "Docker", category: "Cloud", proficiency: null, evidence_excerpt: null },
+      ],
+      truncated: false,
+    }),
+  ),
   http.patch(api("/skills/:id"), () => ok(f.skills[0])),
   http.post(api("/skills/:id/verify"), () =>
     ok({ ...f.skills[1], verification_status: "verified", evidence: [] }, {}, 201),
