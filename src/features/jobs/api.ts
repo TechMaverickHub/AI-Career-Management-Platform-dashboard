@@ -11,6 +11,7 @@ export type MatchScore = Schema<"MatchScoreResponse">;
 export type JobSource = Schema<"JobSourceResponse">;
 export type JobDetail = Narrow<Schema<"JobDetail">, JobFields>;
 export type JobImport = Schema<"JobImportInput">;
+export type JobPatch = Schema<"JobUpdate">;
 export type JobFeed = Narrow<
   Schema<"JobFeedResponse">,
   { provider: "greenhouse" | "lever"; last_status: "never" | "ok" | "failed" }
@@ -45,6 +46,8 @@ export const jobsApi = {
    * documents no response model for this route (backend gap, task 008).
    */
   import: (body: JobImport) => apiSendFull<JobDetail>("post", "/jobs/import", body),
+  update: (id: string, body: JobPatch) => apiSend<JobDetail>("patch", `/jobs/${id}`, body),
+  remove: (id: string) => apiSend<null>("delete", `/jobs/${id}`),
   evaluate: (id: string) => apiSend<MatchScore>("post", `/jobs/${id}/evaluate`),
   explain: (id: string) => apiSend<Schema<"ExplanationResponse">>("post", `/jobs/${id}/explain`),
   feeds: (signal?: AbortSignal) => apiGet<JobFeed[]>("/jobs/feeds", undefined, signal),

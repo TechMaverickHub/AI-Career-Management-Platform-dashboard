@@ -144,6 +144,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/career-profile/resume/extract-skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose skills from resume text (nothing is saved)
+         * @description The client converts the resume to Markdown. The LLM proposes skills; each name and `evidence_excerpt` must occur in the resume text, or the reply is rejected and retried. Only the first 24,000 characters are analysed (`truncated`). The text is sanitized before it leaves the server and is never stored. Save approved proposals with `POST /skills` (always unverified). 503 `PROVIDER_UNAVAILABLE` or `PROVIDER_QUOTA_EXCEEDED`.
+         */
+        post: operations["extract_resume_skills_api_v1_career_profile_resume_extract_skills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/overview": {
         parameters: {
             query?: never;
@@ -365,10 +385,18 @@ export interface paths {
         get: operations["get_job_api_v1_jobs__job_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete a job
+         * @description Hard delete with its sources and match scores. 409 while the job has an application.
+         */
+        delete: operations["delete_job_api_v1_jobs__job_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Edit a job
+         * @description Only the fields sent change; null clears an optional field. `company_name` moves the job to that company. `status` cannot be `applied`, and an applied job's status is fixed (409). Existing match scores are kept: evaluate again to score the new text. 409 if another job has the same company, title and description.
+         */
+        patch: operations["update_job_api_v1_jobs__job_id__patch"];
         trace?: never;
     };
     "/api/v1/jobs/{job_id}/evaluate": {
@@ -1508,6 +1536,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduled-jobs/{job}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run one scheduled job now
+         * @description Runs the job to completion and returns its one-line summary. Every job is idempotent, so a repeated call is safe. 403 `JOB_TRIGGER_DISABLED` when `JOB_TRIGGER_TOKEN` is not set; 401 for a missing or wrong `X-Job-Token`; 500 `JOB_FAILED` with the job's own error code in `details` when the job fails (audited as `job.failed`).
+         */
+        post: operations["run_job_api_v1_scheduled_jobs__job__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2203,6 +2251,25 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Envelope[JobRunResponse] */
+        Envelope_JobRunResponse_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success?: true;
+            data: components["schemas"]["JobRunResponse"];
+            /**
+             * Message
+             * @default OK
+             */
+            message?: string;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         /** Envelope[LearningActivityResponse] */
         Envelope_LearningActivityResponse_: {
             /**
@@ -2460,6 +2527,25 @@ export interface components {
              */
             success?: true;
             data: components["schemas"]["RefreshResponse"];
+            /**
+             * Message
+             * @default OK
+             */
+            message?: string;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        /** Envelope[ResumeExtractionResponse] */
+        Envelope_ResumeExtractionResponse_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success?: true;
+            data: components["schemas"]["ResumeExtractionResponse"];
             /**
              * Message
              * @default OK
@@ -3134,6 +3220,20 @@ export interface components {
             /** Evidence */
             evidence: string;
         };
+        /**
+         * ExtractedSkill
+         * @description A proposal. `name`, `category` and `proficiency` fit `POST /skills` unchanged.
+         */
+        ExtractedSkill: {
+            /** Name */
+            name: string;
+            /** Category */
+            category?: string | null;
+            /** Proficiency */
+            proficiency?: ("beginner" | "intermediate" | "advanced" | "expert") | null;
+            /** Evidence Excerpt */
+            evidence_excerpt?: string | null;
+        };
         /** FailInput */
         FailInput: {
             /** Reason */
@@ -3433,6 +3533,18 @@ export interface components {
             /** Expires At */
             expires_at?: string | null;
         };
+        /**
+         * JobName
+         * @enum {string}
+         */
+        JobName: "send-reminders" | "collect-jobs" | "telegram-deliver" | "telegram-poll" | "github-sync" | "backup";
+        /** JobRunResponse */
+        JobRunResponse: {
+            /** Job */
+            job: string;
+            /** Summary */
+            summary: string;
+        };
         /** JobSourceResponse */
         JobSourceResponse: {
             /** Source Name */
@@ -3489,6 +3601,40 @@ export interface components {
             expires_at: string | null;
             /** Match Score */
             match_score: number | null;
+        };
+        /**
+         * JobUpdate
+         * @description Partial update: only the fields sent change; null clears an optional field.
+         */
+        JobUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Experience Min */
+            experience_min?: number | null;
+            /** Experience Max */
+            experience_max?: number | null;
+            /** Salary Min */
+            salary_min?: number | null;
+            /** Salary Max */
+            salary_max?: number | null;
+            /** Salary Type */
+            salary_type?: ("annual" | "monthly") | null;
+            /** Employment Type */
+            employment_type?: ("full_time" | "part_time" | "contract" | "internship" | "temporary") | null;
+            /** Job Url */
+            job_url?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Status */
+            status?: ("new" | "active" | "archived" | "expired" | "manual_review") | null;
         };
         /** JobsOverview */
         JobsOverview: {
@@ -4039,6 +4185,20 @@ export interface components {
              * @enum {string}
              */
             resolution: "keep_local" | "keep_remote";
+        };
+        /** ResumeExtractionInput */
+        ResumeExtractionInput: {
+            /** Filename */
+            filename?: string | null;
+            /** Markdown */
+            markdown: string;
+        };
+        /** ResumeExtractionResponse */
+        ResumeExtractionResponse: {
+            /** Skills */
+            skills: components["schemas"]["ExtractedSkill"][];
+            /** Truncated */
+            truncated: boolean;
         };
         /** RoadmapItemResponse */
         RoadmapItemResponse: {
@@ -4820,6 +4980,66 @@ export interface operations {
             };
         };
     };
+    extract_resume_skills_api_v1_career_profile_resume_extract_skills_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeExtractionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ResumeExtractionResponse_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_overview_api_v1_dashboard_overview_get: {
         parameters: {
             query?: never;
@@ -5514,6 +5734,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_job_api_v1_jobs__job_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_NoneType_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_job_api_v1_jobs__job_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_JobDetail_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Unexpected server error */
@@ -9543,6 +9901,67 @@ export interface operations {
             };
             /** @description External service failed */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    run_job_api_v1_scheduled_jobs__job__run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description JOB_TRIGGER_TOKEN */
+                "x-job-token"?: string | null;
+            };
+            path: {
+                job: components["schemas"]["JobName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_JobRunResponse_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Server error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -110,6 +110,16 @@ export const handlers = [
       updated_at: f.job.collected_at,
     }),
   ),
+  http.patch(api("/jobs/:id"), async ({ request }) =>
+    ok({
+      ...f.job,
+      description: "Build APIs.",
+      sources: [],
+      latest_match: f.match,
+      ...((await request.json()) as object),
+    }),
+  ),
+  http.delete(api("/jobs/:id"), () => ok(null)),
   http.post(api("/jobs/import"), () =>
     ok(
       { ...f.job, description: "Build APIs.", sources: [], latest_match: null },
