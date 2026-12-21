@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/form";
+import { Field, Input, PasswordInput } from "@/components/ui/form";
 import { useLogin } from "@/features/auth/hooks";
 import { errorMessage } from "@/lib/errors";
 import { safeNextPath } from "@/lib/utils";
@@ -60,9 +60,8 @@ export default function LoginPage() {
           </Field>
           <Field label="Password" error={form.formState.errors.password?.message}>
             {(p) => (
-              <Input
+              <PasswordInput
                 {...p}
-                type="password"
                 autoComplete="current-password"
                 {...form.register("password")}
               />
