@@ -7,7 +7,7 @@ import { DefinitionList, Panel } from "@/components/common/layout-parts";
 import { QueryState } from "@/components/feedback/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Input, Select } from "@/components/ui/form";
+import { Checkbox, Field, PasswordInput, Select } from "@/components/ui/form";
 import { useHealth } from "@/features/dashboard/hooks";
 import { useChangePassword } from "@/features/settings/hooks";
 import { applyServerErrors } from "@/lib/form-errors";
@@ -112,9 +112,8 @@ function ChangePassword() {
       <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-3">
         <Field label="Current password" error={e.current_password?.message}>
           {(p) => (
-            <Input
+            <PasswordInput
               {...p}
-              type="password"
               autoComplete="current-password"
               {...form.register("current_password")}
             />
@@ -122,22 +121,12 @@ function ChangePassword() {
         </Field>
         <Field label="New password" error={e.new_password?.message} hint="12–128 characters">
           {(p) => (
-            <Input
-              {...p}
-              type="password"
-              autoComplete="new-password"
-              {...form.register("new_password")}
-            />
+            <PasswordInput {...p} autoComplete="new-password" {...form.register("new_password")} />
           )}
         </Field>
         <Field label="Confirm new password" error={e.confirm?.message}>
           {(p) => (
-            <Input
-              {...p}
-              type="password"
-              autoComplete="new-password"
-              {...form.register("confirm")}
-            />
+            <PasswordInput {...p} autoComplete="new-password" {...form.register("confirm")} />
           )}
         </Field>
         <div className="flex items-center justify-between gap-2 sm:col-span-3">
