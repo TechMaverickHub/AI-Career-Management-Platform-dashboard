@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { jobsApi, type JobImport, type JobListParams } from "@/features/jobs/api";
+import { jobsApi, type JobImport, type JobListParams, type JobPatch } from "@/features/jobs/api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -35,6 +35,24 @@ export function useImportJob() {
     success: (r) =>
       r.meta.duplicate ? "Already imported — opened the existing job" : "Job imported",
     silentErrors: true,
+  });
+}
+
+/** Not optimistic: the backend refuses a duplicate (409) and an `applied` status change. */
+export function useUpdateJob(id: string) {
+  return useApiMutation({
+    mutationFn: (body: JobPatch) => jobsApi.update(id, body),
+    invalidate: [queryKeys.jobs.all, queryKeys.dashboard.all],
+    success: "Job updated",
+    silentErrors: true,
+  });
+}
+
+export function useDeleteJob() {
+  return useApiMutation({
+    mutationFn: (id: string) => jobsApi.remove(id),
+    invalidate: [queryKeys.jobs.all, queryKeys.dashboard.all],
+    success: "Job deleted",
   });
 }
 

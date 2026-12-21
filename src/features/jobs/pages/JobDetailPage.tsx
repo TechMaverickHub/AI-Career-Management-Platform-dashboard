@@ -1,4 +1,5 @@
-import { ArrowLeft, Calculator, MessageSquareText, Plus } from "lucide-react";
+import { ArrowLeft, Calculator, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { EmptyState, LoadingBlock, QueryState } from "@/components/feedback/states";
 import {
@@ -10,10 +11,12 @@ import {
 } from "@/components/common/layout-parts";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { useCreateApplication } from "@/features/applications/hooks";
 import type { JobDetail } from "@/features/jobs/api";
+import { EditJobDialog } from "@/features/jobs/components/EditJobDialog";
 import { ScoreBreakdown } from "@/features/jobs/components/ScoreBreakdown";
-import { useEvaluateJob, useExplainJob, useJob } from "@/features/jobs/hooks";
+import { useDeleteJob, useEvaluateJob, useExplainJob, useJob } from "@/features/jobs/hooks";
 import {
   formatDate,
   formatDateTime,
@@ -28,7 +31,10 @@ function JobActions({ job }: { job: JobDetail }) {
   const explain = useExplainJob(job.id);
   const createApp = useCreateApplication();
   const navigate = useNavigate();
+  const remove = useDeleteJob();
   const offline = useIsOffline();
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   return (
     <>
       {job.job_url && (
@@ -68,6 +74,27 @@ function JobActions({ job }: { job: JobDetail }) {
         <Plus className="h-4 w-4" aria-hidden />
         Add to applications
       </Button>
+      <Button variant="secondary" disabled={offline} onClick={() => setEditing(true)}>
+        <Pencil className="h-4 w-4" aria-hidden />
+        Edit
+      </Button>
+      <Button variant="ghost" disabled={offline} onClick={() => setDeleting(true)}>
+        <Trash2 className="h-4 w-4" aria-hidden />
+        Delete
+      </Button>
+      {editing && <EditJobDialog job={job} onClose={() => setEditing(false)} />}
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        title="Delete this job?"
+        description="The job, its sources and its match scores are deleted permanently. A job with an application cannot be deleted: delete the application first."
+        confirmLabel="Delete job"
+        tone="danger"
+        onConfirm={async () => {
+          await remove.mutateAsync(job.id);
+          void navigate("/jobs", { replace: true });
+        }}
+      />
     </>
   );
 }

@@ -15,6 +15,7 @@ come up.
 | 006 | [AI assistant: chat, run progress, sources, memory and approval pauses](tasks/006-assistant.md) | assistant | P6 | ✅ |
 | 008 | [Reconcile API types with the backend OpenAPI schema; generated types; CORS origin fix](tasks/008-api-contract-reconciliation.md) | all | — | ✅ 52 tests pass; typecheck against live schema |
 | 007 | [Hardening: offline behaviour, notification centre, settings (providers, sync), accessibility, responsive audit, end-to-end suite](tasks/007-hardening-notifications-settings.md) | notifications, settings, all | P7 | ✅ except manual audit and e2e run |
+| 010 | [Edit and delete a job from the job detail page (API task 024)](tasks/010-job-edit-delete.md) | jobs | P4 | ✅ 5 new tests; typecheck, lint, build green |
 
 Status legend: 📝 plan written, 🔨 in progress, ✅ done (with test count and a one-line result).
 
