@@ -23,6 +23,16 @@ export function useProviderStatus() {
   });
 }
 
+/** The list is read from the provider, so keep it a while and do not hammer a dead one. */
+export function useProviderModels(name: string) {
+  return useQuery({
+    queryKey: queryKeys.settings.models(name),
+    queryFn: ({ signal }) => settingsApi.models(name, signal),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
 export function useTelegramStatus() {
   return useQuery({
     queryKey: queryKeys.settings.telegram(),

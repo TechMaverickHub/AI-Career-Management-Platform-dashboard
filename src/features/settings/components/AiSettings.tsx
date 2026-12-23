@@ -5,10 +5,11 @@ import { DefinitionList, Panel } from "@/components/common/layout-parts";
 import { DataTable, type Column } from "@/components/tables/DataTable";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Input, Select, toOptions } from "@/components/ui/form";
+import { Checkbox, Field, Select, toOptions } from "@/components/ui/form";
 import type { AppSettings, ProviderStatus } from "@/features/settings/api";
+import { ModelPicker } from "@/features/settings/components/ModelPicker";
 import { useProviderStatus, useSettings, useUpdateSettings } from "@/features/settings/hooks";
-import { LLM_PROVIDERS, type LlmProvider } from "@/lib/constants";
+import { asProvider, LLM_PROVIDERS, type LlmProvider } from "@/lib/constants";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, humanize } from "@/lib/formatters";
 import { useIsOffline } from "@/store/network-store";
@@ -24,25 +25,17 @@ const STATUS_TONE: Record<ProviderStatus["status"], Tone> = {
 function LlmForm({ settings }: { settings: AppSettings }) {
   const update = useUpdateSettings();
   const offline = useIsOffline();
-  // The contract types the provider and model map loosely; fall back to safe defaults.
-  const [primary, setPrimary] = useState<LlmProvider>(
-    settings.llm.primary_provider === "ollama" ? "ollama" : "groq",
-  );
+  const [primary, setPrimary] = useState(asProvider(settings.llm.primary_provider));
   const [fallback, setFallback] = useState(settings.llm.fallback_enabled);
-  const [groq, setGroq] = useState(settings.llm.models.groq ?? "");
-  const [ollama, setOllama] = useState(settings.llm.models.ollama ?? "");
-  const valid =
-    groq.trim().length > 0 &&
-    groq.length <= 100 &&
-    ollama.trim().length > 0 &&
-    ollama.length <= 100;
+  const [models, setModels] = useState(settings.llm.models);
+  const valid = LLM_PROVIDERS.every((name) => models[name]?.trim());
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!valid) return;
     update.mutate({
       primary_provider: primary,
       fallback_enabled: fallback,
-      models: { groq: groq.trim(), ollama: ollama.trim() },
+      models: Object.fromEntries(LLM_PROVIDERS.map((name) => [name, models[name]?.trim()])),
     });
   };
   return (
@@ -54,6 +47,7 @@ function LlmForm({ settings }: { settings: AppSettings }) {
             options={toOptions(LLM_PROVIDERS, {
               groq: "Groq (free plan)",
               ollama: "Ollama (local)",
+              openrouter: "OpenRouter (free models)",
             })}
             value={primary}
             onChange={(e) => setPrimary(e.target.value as LlmProvider)}
@@ -62,26 +56,19 @@ function LlmForm({ settings }: { settings: AppSettings }) {
       </Field>
       <div className="flex items-end pb-2">
         <Checkbox
-          label="Fall back to the other provider (free only)"
+          label="Fall back to the other providers (free only)"
           checked={fallback}
           onChange={(e) => setFallback(e.target.checked)}
         />
       </div>
-      <Field label="Groq model" error={groq.trim() ? undefined : "Required"}>
-        {(p) => (
-          <Input {...p} value={groq} maxLength={100} onChange={(e) => setGroq(e.target.value)} />
-        )}
-      </Field>
-      <Field label="Ollama model" error={ollama.trim() ? undefined : "Required"}>
-        {(p) => (
-          <Input
-            {...p}
-            value={ollama}
-            maxLength={100}
-            onChange={(e) => setOllama(e.target.value)}
-          />
-        )}
-      </Field>
+      {LLM_PROVIDERS.map((name) => (
+        <ModelPicker
+          key={name}
+          provider={name}
+          value={models[name] ?? ""}
+          onChange={(model) => setModels((current) => ({ ...current, [name]: model }))}
+        />
+      ))}
       {update.isError && (
         <p role="alert" className="text-sm text-danger sm:col-span-2">
           {errorMessage(update.error)}
@@ -177,6 +164,12 @@ export function AiSettings() {
                   [
                     "Groq API key",
                     s.environment.groq_api_key_set ? "Set in backend .env (hidden)" : "Not set",
+                  ],
+                  [
+                    "OpenRouter API key",
+                    s.environment.openrouter_api_key_set
+                      ? "Set in backend .env (hidden)"
+                      : "Not set",
                   ],
                   ["LLM timeout", `${s.environment.llm_timeout_seconds} s`],
                   ["Session length", `${s.environment.jwt_expires_minutes} min`],

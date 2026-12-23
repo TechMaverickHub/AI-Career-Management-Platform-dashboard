@@ -174,6 +174,9 @@ export const handlers = [
   http.post(api("/notifications/read-all"), () => ok({ updated: 1 })),
 
   http.get(api("/settings"), () => ok(f.settings)),
+  http.get(api("/settings/providers/:name/models"), ({ params }) =>
+    ok({ provider: params.name, models: [] }),
+  ),
   http.get(api("/telegram/status"), () => ok(f.telegram)),
   http.get(api("/sync/status"), () => ok(f.sync)),
   http.get(api("/sync/queue"), () => list([])),

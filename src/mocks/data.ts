@@ -381,7 +381,11 @@ export const fixtures: Fixtures = {
     llm: {
       primary_provider: "groq",
       fallback_enabled: true,
-      models: { groq: "openai/gpt-oss-20b", ollama: "llama3.1:8b" },
+      models: {
+        groq: "openai/gpt-oss-20b",
+        ollama: "llama3.1:8b",
+        openrouter: "z-ai/glm-5.3:free",
+      },
     },
     environment: {
       log_level: "INFO",
@@ -389,6 +393,7 @@ export const fixtures: Fixtures = {
       cors_allowed_origins: ["http://localhost:5173"],
       llm_timeout_seconds: 30,
       groq_api_key_set: true,
+      openrouter_api_key_set: false,
     },
     updated_at: now,
   },

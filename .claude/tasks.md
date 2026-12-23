@@ -34,3 +34,5 @@ dependent screen is built, never worked around with invented endpoints.
 - Saved and dismissed jobs; separate `approvals` group (approvals live inside
   `profile-optimizer` today).
 - Company information beyond `{name, website, industry}`; job `source` filter.
+
+Task 011 ([model switching](tasks/011-model-switching.md)): ✅ done; 64 tests passed.

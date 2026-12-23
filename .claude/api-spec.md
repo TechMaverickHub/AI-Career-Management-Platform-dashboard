@@ -41,6 +41,7 @@ approval. The UI reflects the returned state.
 | System health (API, DB, migrations, provider config) | GET | `dashboard/health` | `status ok\|degraded` | 001 📝 |
 | Header notification badge | GET | `dashboard/overview` | `notifications.unread` | 001 📝 |
 | Provider live status | GET | `settings/providers` | calls providers live; on demand only | 007 |
+| Provider model list (settings, header switcher) | GET | `settings/providers/{name}/models` | 503 → type the model id instead | 011 |
 | Public health ping | GET | `health` | connectivity indicator | 001 📝 |
 
 `dashboard/overview` returns `{profile: {completeness_percent, missing_fields[],
