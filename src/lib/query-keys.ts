@@ -51,6 +51,16 @@ export const queryKeys = {
     roadmap: () => ["learning", "roadmap"] as const,
     activities: (p: P) => ["learning", "activities", p] as const,
   },
+  projects: {
+    all: ["projects"] as const,
+    lists: () => ["projects", "list"] as const,
+    list: (p: P) => ["projects", "list", p] as const,
+    detail: (id: string) => ["projects", "detail", id] as const,
+  },
+  questions: {
+    all: ["questions"] as const,
+    list: (p: P) => ["questions", "list", p] as const,
+  },
   interviews: {
     all: ["interviews"] as const,
     list: (p: P) => ["interviews", "list", p] as const,

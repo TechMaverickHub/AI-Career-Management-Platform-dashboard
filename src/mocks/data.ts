@@ -32,6 +32,8 @@ interface Fixtures {
   settings: Schema<"SettingsResponse">;
   telegram: Schema<"TelegramStatusResponse">;
   sync: Schema<"SyncStatusResponse">;
+  project: Schema<"ProjectResponse">;
+  question: Schema<"QuestionResponse">;
 }
 
 const now = "2026-12-17T09:00:00Z";
@@ -405,5 +407,31 @@ export const fixtures: Fixtures = {
     last_push_at: null,
     last_pull_at: null,
     events: {},
+  },
+  project: {
+    id: "pr-1",
+    name: "Billing service",
+    description: "Rebuilt the invoicing pipeline.",
+    role: "Backend engineer",
+    period: "2024 – 2025",
+    tech_stack: ["Python", "PostgreSQL"],
+    url: "https://example.com/billing",
+    created_at: now,
+    updated_at: now,
+  },
+  question: {
+    id: "q-1",
+    question: "How do you make a payment retry safe?",
+    answer: "Use an idempotency key.",
+    skill: { id: "sk-1", name: "Python", verification_status: "verified" },
+    interview_id: null,
+    project_id: "pr-1",
+    box: 1,
+    due_on: "2026-12-17",
+    review_count: 2,
+    forgot_count: 1,
+    last_reviewed_at: now,
+    created_at: now,
+    updated_at: now,
   },
 };

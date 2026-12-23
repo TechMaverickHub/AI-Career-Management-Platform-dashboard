@@ -150,6 +150,53 @@ export const handlers = [
   http.get(api("/learning/roadmap"), () => ok(f.roadmap)),
   http.get(api("/learning/activities"), () => list([f.activityItem])),
 
+  http.get(api("/projects"), () => list([f.project])),
+  http.get(api("/projects/:id"), () => ok(f.project)),
+  http.post(api("/projects"), async ({ request }) =>
+    ok({ ...f.project, ...((await request.json()) as object), id: "pr-new" }, {}, 201),
+  ),
+  http.patch(api("/projects/:id"), async ({ request }) =>
+    ok({ ...f.project, ...((await request.json()) as object) }),
+  ),
+  http.delete(api("/projects/:id"), () => ok(null)),
+  http.post(api("/career-profile/resume/extract-projects"), () =>
+    ok({
+      projects: [
+        { name: "Billing service", tech_stack: ["Python"], url: null },
+        { name: "Search revamp", role: "Lead", tech_stack: [], url: null },
+      ],
+      truncated: false,
+    }),
+  ),
+  http.post(api("/projects/:id/questions/generate"), () =>
+    ok({
+      questions: [
+        {
+          question: "Why PostgreSQL?",
+          kind: "decision",
+          technology: "PostgreSQL",
+          hint: "Compare the alternatives you considered.",
+        },
+        {
+          question: "Describe the architecture.",
+          kind: "architecture",
+          technology: null,
+          hint: "Components and data flow.",
+        },
+      ],
+    }),
+  ),
+
+  http.get(api("/questions"), () => list([f.question])),
+  http.post(api("/questions"), async ({ request }) =>
+    ok({ ...f.question, ...((await request.json()) as object), id: "q-new" }, {}, 201),
+  ),
+  http.patch(api("/questions/:id"), async ({ request }) =>
+    ok({ ...f.question, ...((await request.json()) as object) }),
+  ),
+  http.delete(api("/questions/:id"), () => ok(null)),
+  http.post(api("/questions/:id/review"), () => ok({ ...f.question, box: 2 })),
+
   http.get(api("/assistant/conversations"), () => list([f.conversation])),
   http.get(api("/assistant/conversations/:id"), () =>
     ok({ ...f.conversation, messages: f.messages }),

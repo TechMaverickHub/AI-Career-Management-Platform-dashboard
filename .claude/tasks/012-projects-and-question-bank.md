@@ -1,6 +1,6 @@
 # Task 012: Projects and question bank (frontend handoff)
 
-Status: 📝 planned. Read `.claude/CLAUDE.md` first; its rules apply.
+Status: ✅ done; 73 tests pass, typecheck, lint and build green. Read `.claude/CLAUDE.md` first; its rules apply.
 
 ## Goal
 Keep my projects (typed or imported from a resume), keep a question bank (general and per
@@ -102,9 +102,53 @@ handles 409; delete confirmation; generate disabled or 409 message.
 Progress charts, AI-written answers, follow-up interview about a project.
 
 ## Checklist
-- [ ] API types aliases, feature `api.ts`/`hooks.ts`, mocks
-- [ ] Projects list, detail, form
-- [ ] Resume import (conversion moved to `lib`)
-- [ ] Question bank and revision
-- [ ] Generate and pick
-- [ ] Tests, typecheck, lint, format, build; docs (`api-spec.md`, `tasks.md`)
+- [x] API types aliases, feature `api.ts`/`hooks.ts`, mocks
+- [x] Projects list, detail, form
+- [x] Resume import (conversion moved to `lib`)
+- [x] Question bank and revision
+- [x] Generate and pick
+- [x] Tests, typecheck, lint, format, build; docs (`api-spec.md`, `tasks.md`)
+
+## Implementation record
+
+Scope follows the API repo's `docs/frontend-question-bank-and-projects.md` as well as this file,
+so it also has: skill, interview and due filters, "Note a question I was asked" on an interview,
+a due-count badge in the sidebar, and editable resume proposals.
+
+### Decisions and deviations
+- Revision and the badge share one query (`due=true&page_size=1`): the next card plus
+  `meta.total`. This replaces the handoff's batch of 100; the behaviour is the same and there is
+  no batch cursor to keep correct. Review stays pending until the next card has loaded.
+- Shared by two features now: `lib/resume/` (conversion), `components/forms/ResumeFileStep`
+  (pick, read, extract, retry) and `lib/save-each.ts` (save proposals one by one). The skill
+  import uses all three.
+- The question pickers load one page of 100 skills, interviews and projects. A link beyond
+  that shows as "Current selection" and is kept.
+
+### Summary
+`/projects`, `/projects/:id` and `/questions`, with resume import, AI question proposals and
+daily revision.
+
+### Architecture Notes
+Features `projects` and `questions`; the question form and list live in `questions` and are
+reused by the project and interview pages. The revision schedule is only displayed.
+
+### Client State and Storage Changes
+Query keys `projects` and `questions`. No new store or browser storage.
+
+### API Usage
+See `api-spec.md`, task 012. No backend gap found.
+
+### Backend Changes Needed
+None.
+
+### Test Results
+8 new tests (`projects.test.tsx`, `questions.test.tsx`); 73 of 73 pass with
+`npx vitest run --maxWorkers=1`. At default parallelism on this machine, several tests
+(including older ones) time out waiting for the first lazy page. Typecheck, lint and build pass.
+`format:check` reports 19 untouched files that are CRLF in the working tree
+(`core.autocrlf=true`). Not run: e2e, and a manual pass against a live backend.
+
+### Future Work
+A signed-in pass against the real backend; a `.gitattributes` with `eol=lf`; a longer test
+`asyncUtilTimeout` or fewer workers.

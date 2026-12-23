@@ -7,8 +7,8 @@ import {
   type SkillListParams,
 } from "@/features/skills/api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { errorMessage as errorText, isApiError } from "@/lib/errors";
 import { queryKeys } from "@/lib/query-keys";
+import { saveEach } from "@/lib/save-each";
 
 const AFFECTED = [queryKeys.skills.all, queryKeys.dashboard.all];
 
@@ -67,21 +67,14 @@ export interface AddOutcome {
 export function useAddExtractedSkills() {
   return useApiMutation({
     mutationFn: async (skills: ExtractedSkill[]): Promise<AddOutcome> => {
-      const outcome: AddOutcome = { added: 0, existing: [], failed: [] };
-      for (const s of skills) {
-        try {
-          await skillsApi.create({
-            name: s.name,
-            category: s.category,
-            proficiency: s.proficiency,
-          });
-          outcome.added += 1;
-        } catch (error) {
-          if (isApiError(error) && error.code === "CONFLICT") outcome.existing.push(s.name);
-          else outcome.failed.push({ name: s.name, message: errorText(error) });
-        }
-      }
-      return outcome;
+      const outcome = await saveEach(skills, (s) =>
+        skillsApi.create({ name: s.name, category: s.category, proficiency: s.proficiency }),
+      );
+      return {
+        added: outcome.added.length,
+        existing: outcome.existing.map((s) => s.name),
+        failed: outcome.failed.map(({ item, message }) => ({ name: item.name, message })),
+      };
     },
     invalidate: AFFECTED,
     silentErrors: true,

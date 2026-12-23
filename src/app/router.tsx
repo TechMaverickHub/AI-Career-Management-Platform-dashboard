@@ -24,6 +24,9 @@ const SkillsPage = lazy(() => import("@/features/skills/pages/SkillsPage"));
 const LearningPage = lazy(() => import("@/features/learning/pages/LearningPage"));
 const InterviewsPage = lazy(() => import("@/features/interviews/pages/InterviewsPage"));
 const InterviewDetailPage = lazy(() => import("@/features/interviews/pages/InterviewDetailPage"));
+const ProjectsPage = lazy(() => import("@/features/projects/pages/ProjectsPage"));
+const ProjectDetailPage = lazy(() => import("@/features/projects/pages/ProjectDetailPage"));
+const QuestionsPage = lazy(() => import("@/features/questions/pages/QuestionsPage"));
 const AssistantPage = lazy(() => import("@/features/assistant/pages/AssistantPage"));
 const NotificationsPage = lazy(() => import("@/features/notifications/pages/NotificationsPage"));
 const SettingsPage = lazy(() => import("@/features/settings/pages/SettingsPage"));
@@ -63,6 +66,9 @@ export const routes: RouteObject[] = [
           { path: "learning", element: <LearningPage /> },
           { path: "interviews", element: <InterviewsPage /> },
           { path: "interviews/:id", element: <InterviewDetailPage /> },
+          { path: "projects", element: <ProjectsPage /> },
+          { path: "projects/:id", element: <ProjectDetailPage /> },
+          { path: "questions", element: <QuestionsPage /> },
           { path: "assistant", element: <AssistantPage /> },
           { path: "notifications", element: <NotificationsPage /> },
           { path: "settings", element: <SettingsPage /> },

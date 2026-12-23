@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupIntoLines } from "@/features/skills/resume/pdf";
+import { groupIntoLines } from "@/lib/resume/pdf";
 
 describe("groupIntoLines", () => {
   it("orders lines top to bottom and joins fragments left to right", () => {

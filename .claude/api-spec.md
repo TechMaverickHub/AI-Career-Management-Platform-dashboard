@@ -119,6 +119,15 @@ The dashboard never sends content to Naukri and never clicks Save.
 | Telegram status | GET | `telegram/status` | read-only; configuration is `.env` |
 | GitHub sync | GET / POST | `sync/status`, `sync/queue`, `sync/github/push`, `sync/github/pull`, `sync/resolve-conflict` | conflicts: `keep_local` or `keep_remote` |
 
+### Projects and question bank (task 012)
+| Screen | Method | Path | Notes |
+|---|---|---|---|
+| Projects | GET / POST / PATCH / DELETE | `projects`, `projects/{id}` | 409 name already used; delete keeps the questions |
+| Import from resume | POST | `career-profile/resume/extract-projects` | `{filename?, markdown}`; saves nothing |
+| Generate questions | POST | `projects/{id}/questions/generate` | saves nothing; 409 without description and tech stack |
+| Question bank | GET / POST / PATCH / DELETE | `questions`, `questions/{id}` | filters `due`, `skill_id`, `interview_id`, `project_id`, `q`, `sort` |
+| Revision, nav badge | GET / POST | `questions?due=true&page_size=1`, `questions/{id}/review` | 409 already reviewed |
+
 ## Gaps: specification vs backend
 
 Do not work around these with invented endpoints. Hide the dependent UI or show "not available
