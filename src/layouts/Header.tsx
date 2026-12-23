@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
 import { useLogout, useMe } from "@/features/auth/hooks";
 import { useOverview } from "@/features/dashboard/hooks";
+import { ModelSwitcher } from "@/features/settings/components/ModelSwitcher";
 import { useIsOffline } from "@/store/network-store";
 import { useThemeStore, type ThemeMode } from "@/store/theme-store";
 import { useUiStore } from "@/store/ui-store";
@@ -83,6 +84,7 @@ export function Header() {
             Offline
           </Badge>
         )}
+        <ModelSwitcher />
         <Button variant="ghost" size="icon" asChild>
           <Link
             to="/notifications"

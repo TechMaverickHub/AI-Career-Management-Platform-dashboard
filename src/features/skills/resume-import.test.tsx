@@ -2,14 +2,14 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ResumeFileError } from "@/features/skills/resume/resume-to-markdown";
+import { ResumeFileError } from "@/lib/resume/resume-to-markdown";
 import { api, fail, ok } from "@/mocks/handlers";
 import { renderApp, signIn } from "@/test/render";
 import { server } from "@/test/server";
 
 const convert = vi.hoisted(() => vi.fn());
-vi.mock("@/features/skills/resume/resume-to-markdown", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/skills/resume/resume-to-markdown")>()),
+vi.mock("@/lib/resume/resume-to-markdown", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/resume/resume-to-markdown")>()),
   resumeToMarkdown: convert,
 }));
 

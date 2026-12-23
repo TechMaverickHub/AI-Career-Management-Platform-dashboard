@@ -1,4 +1,5 @@
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, Plus, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { EmptyState, LoadingBlock, QueryState } from "@/components/feedback/states";
 import { DefinitionList, PageHeader, Panel } from "@/components/common/layout-parts";
@@ -13,6 +14,7 @@ import {
   usePrepareInterview,
   useUpdateInterview,
 } from "@/features/interviews/hooks";
+import { QuestionFormDialog } from "@/features/questions/components/QuestionFormDialog";
 import { errorDetail } from "@/lib/errors";
 import { formatDateTime, humanize } from "@/lib/formatters";
 import { useIsOffline } from "@/store/network-store";
@@ -101,6 +103,26 @@ function PreparationPanel({ interviewId }: { interviewId: string }) {
   );
 }
 
+function NoteQuestion({ interviewId }: { interviewId: string }) {
+  const offline = useIsOffline();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" disabled={offline} onClick={() => setOpen(true)}>
+        <Plus className="h-4 w-4" aria-hidden />
+        Note a question I was asked
+      </Button>
+      {open && (
+        <QuestionFormDialog
+          question={null}
+          defaults={{ interview_id: interviewId }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
 export default function InterviewDetailPage() {
   const { id = "" } = useParams();
   const query = useInterview(id);
@@ -120,6 +142,7 @@ export default function InterviewDetailPage() {
             <PageHeader
               title={`Round ${iv.round} · ${humanize(iv.interview_type)}`}
               description={`${iv.application.role} at ${iv.application.company.name}`}
+              actions={<NoteQuestion interviewId={iv.id} />}
             />
             <div className="grid gap-4 lg:grid-cols-5">
               <div className="flex flex-col gap-4 lg:col-span-3">

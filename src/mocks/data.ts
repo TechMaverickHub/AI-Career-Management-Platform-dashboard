@@ -32,6 +32,8 @@ interface Fixtures {
   settings: Schema<"SettingsResponse">;
   telegram: Schema<"TelegramStatusResponse">;
   sync: Schema<"SyncStatusResponse">;
+  project: Schema<"ProjectResponse">;
+  question: Schema<"QuestionResponse">;
 }
 
 const now = "2026-12-17T09:00:00Z";
@@ -381,7 +383,11 @@ export const fixtures: Fixtures = {
     llm: {
       primary_provider: "groq",
       fallback_enabled: true,
-      models: { groq: "openai/gpt-oss-20b", ollama: "llama3.1:8b" },
+      models: {
+        groq: "openai/gpt-oss-20b",
+        ollama: "llama3.1:8b",
+        openrouter: "z-ai/glm-5.3:free",
+      },
     },
     environment: {
       log_level: "INFO",
@@ -389,6 +395,7 @@ export const fixtures: Fixtures = {
       cors_allowed_origins: ["http://localhost:5173"],
       llm_timeout_seconds: 30,
       groq_api_key_set: true,
+      openrouter_api_key_set: false,
     },
     updated_at: now,
   },
@@ -400,5 +407,31 @@ export const fixtures: Fixtures = {
     last_push_at: null,
     last_pull_at: null,
     events: {},
+  },
+  project: {
+    id: "pr-1",
+    name: "Billing service",
+    description: "Rebuilt the invoicing pipeline.",
+    role: "Backend engineer",
+    period: "2024 – 2025",
+    tech_stack: ["Python", "PostgreSQL"],
+    url: "https://example.com/billing",
+    created_at: now,
+    updated_at: now,
+  },
+  question: {
+    id: "q-1",
+    question: "How do you make a payment retry safe?",
+    answer: "Use an idempotency key.",
+    skill: { id: "sk-1", name: "Python", verification_status: "verified" },
+    interview_id: null,
+    project_id: "pr-1",
+    box: 1,
+    due_on: "2026-12-17",
+    review_count: 2,
+    forgot_count: 1,
+    last_reviewed_at: now,
+    created_at: now,
+    updated_at: now,
   },
 };

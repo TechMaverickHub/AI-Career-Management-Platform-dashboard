@@ -120,5 +120,13 @@ export const EMPLOYMENT_TYPES = [
   "temporary",
 ] as const;
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
-export const LLM_PROVIDERS = ["groq", "ollama"] as const;
+export const LLM_PROVIDERS = ["groq", "ollama", "openrouter"] as const;
 export type LlmProvider = (typeof LLM_PROVIDERS)[number];
+export const PROVIDER_NAMES: Record<LlmProvider, string> = {
+  groq: "Groq",
+  ollama: "Ollama",
+  openrouter: "OpenRouter",
+};
+/** The contract types a stored provider loosely; an unknown one reads as the default. */
+export const asProvider = (value: string): LlmProvider =>
+  LLM_PROVIDERS.find((p) => p === value) ?? "groq";

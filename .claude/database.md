@@ -41,6 +41,8 @@ export const queryKeys = {
                recommendations: (p) => ["jobs", "recommendations", p] },
   applications: { list: (p) => ["applications", "list", p], detail: (id) => ["applications", "detail", id] },
   recruiters: { list: (p) => [...], detail: (id) => [...], interactions: (id, p) => [...] },
+  projects:  { list: (p) => ["projects", "list", p], detail: (id) => ["projects", "detail", id] },
+  questions: { list: (p) => ["questions", "list", p] },
   skills, learning, interviews, assistant, notifications, settings, sync: // same pattern
 };
 ```
@@ -58,6 +60,9 @@ export const queryKeys = {
 | Add interaction / confirm action | `recruiters.interactions(id)`, `recruiters.detail(id)`, `notifications` |
 | Skill create / verify | `skills.*`, `dashboard.overview`, `optimizer.recommendations` (a blocked change creates a draft) |
 | Learning activity / roadmap | `learning.*`, `dashboard.overview` |
+| Create / edit project, import | `projects.*` |
+| Delete project | `projects.lists`, `questions.*` |
+| Create / edit / delete / review question | `questions.*` |
 | Mark notification read | `notifications`, `dashboard.overview` |
 | Assistant chat | `assistant.conversations`, `assistant.run(id)`, `optimizer.recommendations` when `pending_approvals` is not empty |
 | Logout, 401 | Clear the whole query cache |

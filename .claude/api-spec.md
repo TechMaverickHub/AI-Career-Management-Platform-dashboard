@@ -41,6 +41,7 @@ approval. The UI reflects the returned state.
 | System health (API, DB, migrations, provider config) | GET | `dashboard/health` | `status ok\|degraded` | 001 📝 |
 | Header notification badge | GET | `dashboard/overview` | `notifications.unread` | 001 📝 |
 | Provider live status | GET | `settings/providers` | calls providers live; on demand only | 007 |
+| Provider model list (settings, header switcher) | GET | `settings/providers/{name}/models` | 503 → type the model id instead | 011 |
 | Public health ping | GET | `health` | connectivity indicator | 001 📝 |
 
 `dashboard/overview` returns `{profile: {completeness_percent, missing_fields[],
@@ -117,6 +118,15 @@ The dashboard never sends content to Naukri and never clicks Save.
 | LLM settings | GET / PATCH | `settings`, `settings/providers` | keys never returned; `groq_api_key_set` boolean only |
 | Telegram status | GET | `telegram/status` | read-only; configuration is `.env` |
 | GitHub sync | GET / POST | `sync/status`, `sync/queue`, `sync/github/push`, `sync/github/pull`, `sync/resolve-conflict` | conflicts: `keep_local` or `keep_remote` |
+
+### Projects and question bank (task 012)
+| Screen | Method | Path | Notes |
+|---|---|---|---|
+| Projects | GET / POST / PATCH / DELETE | `projects`, `projects/{id}` | 409 name already used; delete keeps the questions |
+| Import from resume | POST | `career-profile/resume/extract-projects` | `{filename?, markdown}`; saves nothing |
+| Generate questions | POST | `projects/{id}/questions/generate` | saves nothing; 409 without description and tech stack |
+| Question bank | GET / POST / PATCH / DELETE | `questions`, `questions/{id}` | filters `due`, `skill_id`, `interview_id`, `project_id`, `q`, `sort` |
+| Revision, nav badge | GET / POST | `questions?due=true&page_size=1`, `questions/{id}/review` | 409 already reviewed |
 
 ## Gaps: specification vs backend
 

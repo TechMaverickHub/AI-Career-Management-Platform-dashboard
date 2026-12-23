@@ -14,6 +14,12 @@ export const settingsApi = {
   /** Live: calls each provider. Only on demand. */
   providers: (signal?: AbortSignal) =>
     apiGet<ProviderStatus[]>("/settings/providers", undefined, signal),
+  models: (name: string, signal?: AbortSignal) =>
+    apiGet<Schema<"ProviderModelsResponse">>(
+      `/settings/providers/${name}/models`,
+      undefined,
+      signal,
+    ),
   telegram: (signal?: AbortSignal) => apiGet<TelegramStatus>("/telegram/status", undefined, signal),
   telegramDeliver: () => apiSend<Schema<"DeliveryResponse">>("post", "/telegram/deliver"),
   telegramPoll: () => apiSend<Schema<"PollResponse">>("post", "/telegram/poll"),

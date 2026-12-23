@@ -2,6 +2,7 @@ import { BarChart3, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { NavLink } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/menu";
+import { DueBadge } from "@/features/questions/components/DueBadge";
 import { NAV_ITEMS } from "@/layouts/nav";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/store/ui-store";
@@ -34,6 +35,7 @@ export function NavList({
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden />
             {!collapsed && <span className="truncate">{label}</span>}
+            {!collapsed && to === "/questions" && <DueBadge />}
           </NavLink>
         );
         return <li key={to}>{collapsed ? <Tooltip content={label}>{link}</Tooltip> : link}</li>;

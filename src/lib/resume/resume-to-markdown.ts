@@ -21,7 +21,7 @@ function kindOf(file: File): Kind | null {
 }
 
 async function convert(kind: Kind, data: ArrayBuffer): Promise<string> {
-  if (kind === "pdf") return (await import("@/features/skills/resume/pdf")).pdfToText(data);
+  if (kind === "pdf") return (await import("@/lib/resume/pdf")).pdfToText(data);
   const mammoth = await import("mammoth/mammoth.browser");
   return (await mammoth.convertToMarkdown({ arrayBuffer: data })).value;
 }
