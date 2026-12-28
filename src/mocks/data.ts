@@ -383,6 +383,7 @@ export const fixtures: Fixtures = {
     llm: {
       primary_provider: "groq",
       fallback_enabled: true,
+      call_log_enabled: false,
       models: {
         groq: "openai/gpt-oss-20b",
         ollama: "llama3.1:8b",

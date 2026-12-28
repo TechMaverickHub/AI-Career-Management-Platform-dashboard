@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { authApi } from "@/features/auth/api";
-import { settingsApi, type SettingsPatch } from "@/features/settings/api";
+import { settingsApi, type LlmCallParams, type SettingsPatch } from "@/features/settings/api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -76,5 +76,29 @@ export function useChangePassword() {
     mutationFn: authApi.changePassword,
     success: "Password changed — sign in again",
     silentErrors: true,
+  });
+}
+
+/** New calls happen elsewhere in the app, so always read the log again when it is shown. */
+export function useLlmCalls(params: LlmCallParams) {
+  return useQuery({
+    queryKey: queryKeys.settings.calls(params),
+    queryFn: ({ signal }) => settingsApi.calls(params, signal),
+    staleTime: 0,
+  });
+}
+
+export function useLlmCall(id: string) {
+  return useQuery({
+    queryKey: queryKeys.settings.call(id),
+    queryFn: ({ signal }) => settingsApi.call(id, signal),
+  });
+}
+
+export function useClearLlmCalls() {
+  return useApiMutation({
+    mutationFn: settingsApi.clearCalls,
+    invalidate: [queryKeys.settings.callsAll()],
+    success: (r) => `Cleared ${r.deleted} logged call(s)`,
   });
 }

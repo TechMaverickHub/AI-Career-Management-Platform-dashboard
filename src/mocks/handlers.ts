@@ -224,6 +224,7 @@ export const handlers = [
   http.get(api("/settings/providers/:name/models"), ({ params }) =>
     ok({ provider: params.name, models: [] }),
   ),
+  http.get(api("/dashboard/llm-calls"), () => list([])),
   http.get(api("/telegram/status"), () => ok(f.telegram)),
   http.get(api("/sync/status"), () => ok(f.sync)),
   http.get(api("/sync/queue"), () => list([])),

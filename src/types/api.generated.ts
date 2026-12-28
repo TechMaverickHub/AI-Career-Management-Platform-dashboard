@@ -235,6 +235,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/llm-calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Logged LLM calls, newest first
+         * @description One entry per attempt, without text bodies. Filled only while `call_log_enabled` is on in settings; the newest 200 are kept.
+         */
+        get: operations["list_llm_calls_api_v1_dashboard_llm_calls_get"];
+        put?: never;
+        post?: never;
+        /** Clear the LLM call log */
+        delete: operations["clear_llm_calls_api_v1_dashboard_llm_calls_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/llm-calls/{call_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One logged LLM call: request, reply and error */
+        get: operations["get_llm_call_api_v1_dashboard_llm_calls__call_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/feeds": {
         parameters: {
             query?: never;
@@ -1386,7 +1424,7 @@ export interface paths {
         head?: never;
         /**
          * Update the LLM provider choices
-         * @description Partial: `primary_provider` (`groq|ollama|openrouter`), `fallback_enabled`, `models.{groq,ollama,openrouter}` (OpenRouter ids must end `:free`). Free only; there is never a paid fallback. Keys stay in `.env`.
+         * @description Partial: `primary_provider` (`groq|ollama|openrouter`), `fallback_enabled`, `models.{groq,ollama,openrouter}` (OpenRouter ids must end `:free`), `call_log_enabled` (keeps prompt and reply text). Free only; there is never a paid fallback. Keys stay in `.env`.
          */
         patch: operations["update_settings_api_v1_settings_patch"];
         trace?: never;
@@ -2433,6 +2471,44 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Envelope[LLMCallDetail] */
+        Envelope_LLMCallDetail_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success?: true;
+            data: components["schemas"]["LLMCallDetail"];
+            /**
+             * Message
+             * @default OK
+             */
+            message?: string;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        /** Envelope[LLMCallsCleared] */
+        Envelope_LLMCallsCleared_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success?: true;
+            data: components["schemas"]["LLMCallsCleared"];
+            /**
+             * Message
+             * @default OK
+             */
+            message?: string;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         /** Envelope[LearningActivityResponse] */
         Envelope_LearningActivityResponse_: {
             /**
@@ -3172,6 +3248,26 @@ export interface components {
             success?: true;
             /** Data */
             data: components["schemas"]["JobSummary"][];
+            /**
+             * Message
+             * @default OK
+             */
+            message?: string;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        /** Envelope[list[LLMCallSummary]] */
+        Envelope_list_LLMCallSummary__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success?: true;
+            /** Data */
+            data: components["schemas"]["LLMCallSummary"][];
             /**
              * Message
              * @default OK
@@ -3945,6 +4041,73 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** LLMCallDetail */
+        LLMCallDetail: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Prompt Id */
+            prompt_id: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Attempt */
+            attempt: number;
+            /** Outcome */
+            outcome: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Http Status */
+            http_status: number | null;
+            /** Schema Name */
+            schema_name: string;
+            /** System Text */
+            system_text: string;
+            /** User Text */
+            user_text: string;
+            /** Response Body */
+            response_body: string | null;
+            /** Error Detail */
+            error_detail: string | null;
+        };
+        /** LLMCallSummary */
+        LLMCallSummary: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Prompt Id */
+            prompt_id: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Attempt */
+            attempt: number;
+            /** Outcome */
+            outcome: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Http Status */
+            http_status: number | null;
+        };
+        /** LLMCallsCleared */
+        LLMCallsCleared: {
+            /** Deleted */
+            deleted: number;
+        };
         /** LLMSettings */
         LLMSettings: {
             /** Primary Provider */
@@ -3955,6 +4118,8 @@ export interface components {
             models: {
                 [key: string]: string;
             };
+            /** Call Log Enabled */
+            call_log_enabled: boolean;
         };
         /** LearningActivityCreate */
         LearningActivityCreate: {
@@ -4757,6 +4922,8 @@ export interface components {
             /** Fallback Enabled */
             fallback_enabled?: boolean | null;
             models?: components["schemas"]["ProviderModels"] | null;
+            /** Call Log Enabled */
+            call_log_enabled?: boolean | null;
         };
         /** SkillCreate */
         SkillCreate: {
@@ -5688,6 +5855,153 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_llm_calls_api_v1_dashboard_llm_calls_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                failed_only?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_LLMCallSummary__"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clear_llm_calls_api_v1_dashboard_llm_calls_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_LLMCallsCleared_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_llm_call_api_v1_dashboard_llm_calls__call_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_LLMCallDetail_"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Unexpected server error */

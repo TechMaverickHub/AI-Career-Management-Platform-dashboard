@@ -7,6 +7,7 @@ import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Select, toOptions } from "@/components/ui/form";
 import type { AppSettings, ProviderStatus } from "@/features/settings/api";
+import { CallLogPanel } from "@/features/settings/components/CallLogPanel";
 import { ModelPicker } from "@/features/settings/components/ModelPicker";
 import { useProviderStatus, useSettings, useUpdateSettings } from "@/features/settings/hooks";
 import { asProvider, LLM_PROVIDERS, type LlmProvider } from "@/lib/constants";
@@ -181,6 +182,7 @@ export function AiSettings() {
         </QueryState>
       </Panel>
       <ProviderCheck />
+      <CallLogPanel />
     </div>
   );
 }

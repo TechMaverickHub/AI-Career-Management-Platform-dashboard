@@ -38,3 +38,5 @@ dependent screen is built, never worked around with invented endpoints.
 Task 012 ([projects and question bank](tasks/012-projects-and-question-bank.md)): ✅ done; 73 tests passed.
 
 Task 011 ([model switching](tasks/011-model-switching.md)): ✅ done; 64 tests passed.
+
+Task 013 ([AI call log](tasks/013-llm-call-log.md)): ✅ done; 75 tests passed.
