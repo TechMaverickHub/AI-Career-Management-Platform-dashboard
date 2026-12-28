@@ -18,7 +18,7 @@ const NAUKRI_SECTIONS = new Set(["headline", "key_skills"]);
 
 function approveEffect(r: Recommendation): string {
   if (NAUKRI_SECTIONS.has(r.section)) {
-    return "Approving queues this content for your Naukri profile. The helper fills it in, but nothing is saved until you click Save on Naukri yourself.";
+    return "Approving queues this content for your Naukri profile. The helper types a headline in for you (key skills you type yourself), but nothing is saved until you click Save on Naukri yourself.";
   }
   if (r.section === "verified_skill")
     return "Approving applies this change to your verified skill now.";
