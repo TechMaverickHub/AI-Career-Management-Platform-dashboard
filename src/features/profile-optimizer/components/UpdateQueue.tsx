@@ -10,6 +10,8 @@ import { Pagination } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Select, toOptions } from "@/components/ui/form";
+import { CopyButton } from "@/features/profile-optimizer/components/CopyButton";
+import { HelperGuide } from "@/features/profile-optimizer/components/HelperGuide";
 import {
   SECTION_LABELS,
   UPDATE_USER_ACTIONS,
@@ -64,6 +66,15 @@ export function UpdateProgress({ status }: { status: UpdateStatus }) {
     </ol>
   );
 }
+
+// Statuses the helper still has work to do on.
+const FOR_HELPER = new Set<UpdateStatus>([
+  "approved",
+  "queued",
+  "local_revalidation",
+  "ready_for_review",
+  "user_saved",
+]);
 
 type Action = "markSaved" | "retry" | "cancel";
 const CONFIRM: Record<
@@ -122,6 +133,7 @@ function UpdateItem({ update }: { update: ProfileUpdate }) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
+        <CopyButton text={update.approved_content} label="Copy text" />
         {allowed("saved") && (
           <Button size="sm" disabled={offline} onClick={() => setConfirm("markSaved")}>
             I saved it on Naukri…
@@ -191,6 +203,7 @@ export function UpdateQueue() {
       >
         {(data) => (
           <>
+            {data.items.some((u) => FOR_HELPER.has(u.status)) && <HelperGuide />}
             <ul className="divide-y divide-border">
               {data.items.map((u) => (
                 <UpdateItem key={u.id} update={u} />

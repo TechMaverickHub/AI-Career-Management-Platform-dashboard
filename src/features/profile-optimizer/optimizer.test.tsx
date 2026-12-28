@@ -8,9 +8,10 @@ import { describe, expect, it } from "vitest";
 import { createQueryClient } from "@/app/query-client";
 import type { Recommendation } from "@/features/profile-optimizer/api";
 import { RecommendationCard } from "@/features/profile-optimizer/components/RecommendationCard";
-import { UpdateProgress } from "@/features/profile-optimizer/components/UpdateQueue";
+import { UpdateProgress, UpdateQueue } from "@/features/profile-optimizer/components/UpdateQueue";
 import { fixtures } from "@/mocks/data";
-import { api, ok } from "@/mocks/handlers";
+import { config } from "@/lib/config";
+import { api, list, ok } from "@/mocks/handlers";
 import { server } from "@/test/server";
 
 function wrap(ui: ReactNode) {
@@ -83,5 +84,40 @@ describe("UpdateProgress", () => {
   it("marks verified only when the backend says verified", () => {
     render(<UpdateProgress status="user_saved" />);
     expect(screen.getByText("Saved by you")).toHaveAttribute("aria-current", "step");
+  });
+});
+
+describe("UpdateQueue helper guide", () => {
+  const queue = (status: string) =>
+    server.use(
+      mswHttp.get(api("/profile-optimizer/updates"), () => list([{ ...fixtures.update, status }])),
+    );
+
+  it("shows how to run the helper against this API while an update is waiting", async () => {
+    queue("queued");
+    wrap(<UpdateQueue />);
+
+    const command = await screen.findByText(/python -m helper --api-url/);
+    expect(command).toHaveTextContent(new URL(config.apiBaseUrl).origin);
+    expect(command).not.toHaveTextContent("/api/v1");
+  });
+
+  it("hides the guide once nothing is left to apply", async () => {
+    queue("verified");
+    wrap(<UpdateQueue />);
+
+    await screen.findByText(fixtures.update.approved_content);
+    expect(screen.queryByText(/python -m helper/)).not.toBeInTheDocument();
+  });
+
+  it("copies the approved text for pasting into Naukri", async () => {
+    const user = userEvent.setup();
+    queue("queued");
+    wrap(<UpdateQueue />);
+
+    await user.click(await screen.findByRole("button", { name: "Copy text" }));
+
+    expect(await navigator.clipboard.readText()).toBe(fixtures.update.approved_content);
+    expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 });
