@@ -84,6 +84,9 @@ export const queryKeys = {
     providers: () => ["settings", "providers"] as const,
     models: (name: string) => ["settings", "models", name] as const,
     telegram: () => ["settings", "telegram"] as const,
+    callsAll: () => ["settings", "llm-calls"] as const,
+    calls: (p: P) => ["settings", "llm-calls", p] as const,
+    call: (id: string) => ["settings", "llm-call", id] as const,
   },
   sync: {
     all: ["sync"] as const,
