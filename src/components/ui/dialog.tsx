@@ -35,10 +35,10 @@ export function Dialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
+        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
         <RadixDialog.Content
           className={cn(
-            "fixed z-50 flex flex-col border border-border bg-surface shadow-lg",
+            "fixed z-50 flex flex-col border border-border bg-surface shadow-2xl",
             position,
             className,
           )}

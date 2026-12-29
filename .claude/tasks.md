@@ -40,3 +40,5 @@ Task 012 ([projects and question bank](tasks/012-projects-and-question-bank.md))
 Task 011 ([model switching](tasks/011-model-switching.md)): ✅ done; 64 tests passed.
 
 Task 013 ([AI call log](tasks/013-llm-call-log.md)): ✅ done; 75 tests passed.
+
+Task 015 ([visual refresh](tasks/015-visual-refresh.md)): ✅ done; shared styling only.
