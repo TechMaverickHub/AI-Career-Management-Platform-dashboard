@@ -105,7 +105,7 @@ is for small, domain-free helpers only.
 
 - `/login` is public. Everything else sits under a `RequireAuth` route guard that checks the
   auth store; no token → `/login?next=<path>`.
-- Token (60 min, no refresh endpoint) lives in the auth store, mirrored to `sessionStorage`.
+- Token (60 min, no refresh endpoint) lives in the auth store, mirrored to `localStorage`.
   On expiry the next 401 ends the session. The UI shows time-to-expiry only if useful.
 - Routes are lazy-loaded per feature. Route list: [UI.md](UI.md).
 
@@ -147,7 +147,7 @@ responses only; the component maps fields, it does not compute analytics.
 ## Security model (frontend)
 
 Summarised here, detailed in [security-review.md](security-review.md): token in
-`sessionStorage`; no `dangerouslySetInnerHTML` (AI and job text rendered as text); external
+`localStorage`; no `dangerouslySetInnerHTML` (AI and job text rendered as text); external
 links open with `rel="noopener noreferrer"` and only for http/https; no secrets in the bundle;
 no sensitive values in URLs, logs or query keys beyond ids; strict CSP in production builds.
 

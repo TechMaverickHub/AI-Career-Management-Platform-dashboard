@@ -10,7 +10,7 @@ stores and what is allowed in browser storage.
 | Kind | Location | Lifetime |
 |---|---|---|
 | Career records (profile, jobs, applications, ...) | Backend; cached in React Query memory | Session, refetched by staleness |
-| Auth token and expiry | Auth store, mirrored to `sessionStorage` (`auth`) | Until tab closes, logout or 401 |
+| Auth token and expiry | Auth store, mirrored to `localStorage` (`auth`) | Until logout or 401; unusable after expiry |
 | Theme (`light\|dark\|system`) | Theme store, mirrored to `localStorage` (`theme`) | Persistent |
 | UI layout (sidebar collapsed) | UI store, `localStorage` (`ui.sidebarCollapsed`) | Persistent |
 | Display preferences (desktop notifications today; time zone, date format, density later) | `localStorage` (`prefs`), see api-spec gaps | Persistent, non-sensitive only |
@@ -81,7 +81,7 @@ export const queryKeys = {
 
 | Store | State | Persist |
 |---|---|---|
-| `auth-store` | `token`, `expiresAt`, `user {id, username}`, `setSession`, `clear` | `sessionStorage` |
+| `auth-store` | `token`, `expiresAt`, `user {id, username}`, `setSession`, `clear` | `localStorage` |
 | `theme-store` | `mode`, `resolved`, `setMode` | `localStorage` |
 | `ui-store` | `sidebarCollapsed`, `mobileNavOpen`, dialog ids | `sidebarCollapsed` only |
 | `network-store` | `browserOnline`, `apiReachable` | no |
