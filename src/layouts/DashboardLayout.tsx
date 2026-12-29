@@ -18,7 +18,7 @@ export function DashboardLayout() {
       <MobileNavigation />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">
           <OfflineBanner />
           <Suspense fallback={<LoadingBlock rows={6} />}>
             <Outlet />

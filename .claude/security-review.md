@@ -10,7 +10,7 @@ implementing task records the result here.
 | Threat | Relevance | Mitigation |
 |---|---|---|
 | XSS via backend-supplied text (job descriptions, AI answers, recruiter notes, imported profile) | High: the app renders untrusted text and holds a bearer token | Render as text only; no `dangerouslySetInnerHTML`, no markdown-to-HTML without a sanitiser (if markdown is added later it uses a sanitising renderer); CSP |
-| Token theft | Medium: token readable by script | Short life (60 min), `sessionStorage` (not shared across tabs/restarts, not in cookies so no CSRF), cleared on logout/401; XSS mitigations above |
+| Token theft | Medium: token readable by script | Short life (60 min), `localStorage` so a browser restart keeps the session (on disk until logout, 401 or the next login; rejected after expiry), not in cookies so no CSRF; XSS mitigations above |
 | Malicious external links (job URLs) | Medium: URLs come from imports and feeds | Allow only `http:`/`https:`, `rel="noopener noreferrer"`, show the host before opening; never auto-navigate |
 | Sensitive data in URLs / logs / storage | Medium | Ids only in URLs and query keys; no salary, contact, message text in `localStorage`, console or error strings |
 | Supply chain | Medium | Pinned exact versions, lockfile committed, few dependencies, `npm audit` run on each dependency change |
@@ -24,7 +24,7 @@ implementing task records the result here.
 | Area | Check | Status |
 |---|---|---|
 | Authentication | Every route except `/login` behind `RequireAuth`; 401 clears session and query cache; `next` param restricted to same-origin paths (no open redirect) | Planned (001) |
-| Token handling | Token only in the auth store and `sessionStorage`; never logged; never in a URL; not sent to any host but the API | Planned (001) |
+| Token handling | Token only in the auth store and `localStorage`; never logged; never in a URL; not sent to any host but the API | Planned (001) |
 | Login | Generic error for bad credentials; 429 shows retry time; no username enumeration in copy | Planned (001) |
 | Output encoding | `grep dangerouslySetInnerHTML src` returns nothing; `innerHTML` unused | Planned (001, each task) |
 | Links | All external anchors through one `ExternalLink` component enforcing scheme and rel | Planned (004) |

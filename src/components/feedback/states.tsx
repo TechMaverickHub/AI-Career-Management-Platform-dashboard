@@ -34,7 +34,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-      <span className="text-muted-foreground">
+      <span className="rounded-full bg-accent-muted p-3 text-accent">
         {icon ?? <Inbox className="h-6 w-6" aria-hidden />}
       </span>
       <p className="font-medium">{title}</p>

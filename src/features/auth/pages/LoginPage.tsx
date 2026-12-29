@@ -36,9 +36,11 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-6">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
         <div className="mb-6 flex items-center gap-2">
-          <BarChart3 className="h-6 w-6 text-accent" aria-hidden />
+          <span className="rounded-md bg-accent p-2 text-accent-foreground shadow-sm">
+            <BarChart3 className="h-5 w-5" aria-hidden />
+          </span>
           <h1 className="text-lg font-semibold">Career Platform</h1>
         </div>
         {expired && !login.isError && (

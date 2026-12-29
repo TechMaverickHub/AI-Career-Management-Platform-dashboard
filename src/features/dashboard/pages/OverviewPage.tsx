@@ -369,7 +369,7 @@ export default function OverviewPage() {
       />
       <QueryState query={overview} loading={<LoadingBlock rows={10} />}>
         {(data) => (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2">
             <CareerHealth data={data} />
             <JobSearch data={data} />
             <ApplicationActivity data={data} />

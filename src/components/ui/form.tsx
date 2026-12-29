@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const controlClass =
-  "w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-md border border-border-strong bg-surface px-3 text-sm shadow-sm text-foreground placeholder:text-muted-foreground disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 interface FieldProps {
   label: string;

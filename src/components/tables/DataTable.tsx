@@ -24,13 +24,13 @@ interface DataTableProps<T> {
 export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick }: DataTableProps<T>) {
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto rounded-md border border-border md:block">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-border text-left text-xs text-muted-foreground">
+            <tr className="border-b border-border bg-surface-muted text-left text-xs text-muted-foreground">
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn("px-3 py-2 font-medium", c.className)}>
+                <th key={c.key} scope="col" className={cn("px-4 py-2.5 font-medium", c.className)}>
                   {c.header}
                 </th>
               ))}
@@ -42,12 +42,13 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick }: Dat
                 key={rowKey(row)}
                 className={cn(
                   "border-b border-border last:border-0",
-                  onRowClick && "cursor-pointer hover:bg-surface-muted",
+                  "transition-colors hover:bg-surface-muted/60",
+                  onRowClick && "cursor-pointer",
                 )}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("px-3 py-2 align-top", c.className)}>
+                  <td key={c.key} className={cn("px-4 py-3 align-middle", c.className)}>
                     {c.cell(row)}
                   </td>
                 ))}
@@ -58,7 +59,7 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick }: Dat
       </div>
       <ul className="flex flex-col gap-2 md:hidden" aria-label={caption}>
         {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-lg border border-border p-3">
+          <li key={rowKey(row)} className="rounded-lg border border-border bg-surface p-4">
             <dl className="flex flex-col gap-1.5">
               {columns
                 .filter((c) => c.mobile !== false)

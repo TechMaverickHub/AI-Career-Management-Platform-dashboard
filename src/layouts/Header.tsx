@@ -47,7 +47,7 @@ function JobSearch() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search jobs…"
-        className="h-9 w-full rounded-md border border-border bg-surface-muted pr-3 pl-8 text-sm"
+        className="h-9 w-full rounded-full border border-transparent bg-surface-muted pr-3 pl-8 text-sm focus:border-border-strong focus:bg-surface"
       />
     </form>
   );
@@ -66,7 +66,7 @@ export function Header() {
   const ThemeIcon = THEME_ICON[mode];
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur md:px-6 lg:px-8">
       <Button
         variant="ghost"
         size="icon"
